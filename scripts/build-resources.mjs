@@ -854,10 +854,16 @@ async function main() {
     data = { pieces: [], geo: {}, photos: {}, rules: {}, places: {}, allPlaces: [] };
   }
 
+  // Venue page records, and an id -> slug map so a guide's place cards link to
+  // the same /place/:slug page (a card for a venue with no page stays unlinked).
+  const places = buildPlaces(data.allPlaces || []);
+  const slugById = new Map(places.map((p) => [p.id, p.slug]));
+
   const guides = buildGuides(data.pieces, data, today, warnings);
   await attachPhotos(guides, warnings);
   await attachPlacePhotos(guides, warnings);
   for (const g of guides) delete g.photoSource;
+  for (const g of guides) for (const pc of g.places) pc.slug = slugById.get(pc.id) || null;
   const news = buildNews(data.pieces);
   const events = buildEvents(data.pieces, today, warnings);
 
@@ -890,8 +896,8 @@ async function main() {
   await writeFile(join(OUT_DIR, "resources.json"), JSON.stringify(resources, null, 2) + "\n");
 
   // Server-only: the venue-page function and the places sitemap read this; it is
-  // never imported into the client bundle.
-  const places = buildPlaces(data.allPlaces || []);
+  // never imported into the client bundle. (`places` is built above so the guide
+  // cards can share the same slugs.)
   await writeFile(join(OUT_DIR, "places.json"), JSON.stringify(places) + "\n");
   console.log(`resources: wrote ${places.length} venue page record(s)`);
 
