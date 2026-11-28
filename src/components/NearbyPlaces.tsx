@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // "Dog-friendly places near you": a location-aware taster on the homepage, fed by
-// /api/nearby (Vercel geo, no prompt). Cards rank by rating server-side, but no
+// /api/places (Vercel geo, no prompt). Cards rank by rating server-side, but no
 // rating is shown, the number stays in the app. Each card is the same shape as
 // the guide place cards and links to that venue's /place/:slug page.
 
@@ -103,7 +103,7 @@ export default function NearbyPlaces() {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/nearby")
+    fetch("/api/places")
       .then((r) => r.json())
       .then((d: Payload) => {
         if (!live) return;

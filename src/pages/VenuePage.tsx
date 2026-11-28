@@ -6,7 +6,7 @@ import { useDownloadHref } from "../lib/platform";
 // A public page per dog-friendly venue (/place/:slug). The taster level of our
 // data only: category, street, BarkFind dog-policy reading and amenities. The
 // paw rating, Mylo's verdict, opening times and reviews stay in the app.
-// Data comes from window.__PLACE__ when the server rendered it, else /api/place.
+// Data comes from window.__PLACE__ when the server rendered it, else /api/places.
 
 type Photo =
   | { kind: "geograph"; src: string; width?: number; height?: number; credit: string; creditUrl: string | null; licence: string; licenceUrl: string | null }
@@ -206,7 +206,7 @@ export default function VenuePage({ slug }: { slug: string }) {
   useEffect(() => {
     if (place !== undefined) return; // already have server-injected data
     let live = true;
-    fetch(`/api/place?slug=${encodeURIComponent(slug)}`)
+    fetch(`/api/places?slug=${encodeURIComponent(slug)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { place: Place }) => live && setPlace(d.place))
       .catch(() => live && setPlace(null));

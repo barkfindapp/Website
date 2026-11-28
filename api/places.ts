@@ -3,29 +3,31 @@ import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Card records by venue id (slug, name, category, street, policy, amenities,
-// reactive, photo), read from the build-time places.json (bundled by
-// includeFiles), so the carousel renders the same card the guides do and links
-// to each venue's /place/:slug page. Read once per server instance; not a JSON
-// import, so @vercel/node need not type the whole file.
-let placeById: Map<string, Record<string, unknown>> | null = null;
-function placeIndex(): Map<string, Record<string, unknown>> {
-  if (placeById) return placeById;
+// One venue-data endpoint (kept to one serverless function, the Hobby plan caps
+// a deployment at 12):
+//   GET /api/places?slug=<slug>  -> a single venue's card record for /place/:slug
+//   GET /api/places              -> the "near you" homepage carousel
+// Card records come from the build-time places.json (bundled by includeFiles),
+// read once per server instance. Not a JSON import, so @vercel/node need not
+// type the whole file.
+type Rec = Record<string, unknown> & { id: string; slug: string };
+let idx: { byId: Map<string, Rec>; bySlug: Map<string, Rec> } | null = null;
+function index() {
+  if (idx) return idx;
   try {
     const raw = readFileSync(join(process.cwd(), "src", "data", "generated", "places.json"), "utf8");
-    placeById = new Map((JSON.parse(raw) as { id: string }[]).map((p) => [p.id, p as Record<string, unknown>]));
+    const arr = JSON.parse(raw) as Rec[];
+    idx = { byId: new Map(arr.map((p) => [p.id, p])), bySlug: new Map(arr.map((p) => [p.slug, p])) };
   } catch {
-    placeById = new Map();
+    idx = { byId: new Map(), bySlug: new Map() };
   }
-  return placeById;
+  return idx;
 }
 
-// "Dog-friendly places near you" taster for the homepage. Reads the visitor's
-// approximate location from Vercel's geo headers (no permission prompt, no third
-// party), finds dog-friendly venues around them and returns the nearest,
-// best-rated handful. Ranking uses the rating, but the rating itself is never
-// sent to the client: the website keeps ratings and Mylo's verdict in the app.
-// Server-side only, so @supabase/supabase-js stays out of the browser bundle.
+// "Dog-friendly places near you": the visitor's approximate location comes from
+// Vercel's geo headers (no permission prompt, no third party). Ranking uses the
+// rating, but the rating itself is never sent to the client: the website keeps
+// ratings and Mylo's verdict in the app. @supabase/supabase-js stays server-side.
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 
@@ -50,6 +52,16 @@ function band(d: number) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Single venue by slug (the /place/:slug page).
+  const slug = String(req.query.slug ?? "").trim();
+  if (slug) {
+    const place = index().bySlug.get(slug);
+    if (!place) return res.status(404).json({ error: "not found" });
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=86400, stale-while-revalidate=604800");
+    return res.status(200).json({ place });
+  }
+
+  // Otherwise the "near you" carousel.
   const h = req.headers;
   const latH = Number(h["x-vercel-ip-latitude"]);
   const lngH = Number(h["x-vercel-ip-longitude"]);
@@ -100,14 +112,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .filter((x) => x.dist <= 200);
 
     scored.sort(
-      (a, b) =>
-        band(a.dist) - band(b.dist) || b.score - a.score || b.reviews - a.reviews
+      (a, b) => band(a.dist) - band(b.dist) || b.score - a.score || b.reviews - a.reviews
     );
 
     // Merge each ranked venue with its full card record (slug, category, street,
     // amenities, reactive, photo) so the carousel shows the same card as the
     // guides and links to /place/:slug.
-    const byId = placeIndex();
+    const byId = index().byId;
     const seen = new Set<string>();
     const out: Record<string, unknown>[] = [];
     for (const x of scored) {
