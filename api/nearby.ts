@@ -1,13 +1,24 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
-import places from "../src/data/generated/places.json";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 // Card records by venue id (slug, name, category, street, policy, amenities,
-// reactive, photo), so the nearby carousel renders the same card the guides do
-// and can link to each venue's /place/:slug page.
-const PLACE_BY_ID = new Map<string, Record<string, unknown>>(
-  (places as { id: string }[]).map((p) => [p.id, p as Record<string, unknown>])
-);
+// reactive, photo), read from the build-time places.json (bundled by
+// includeFiles), so the carousel renders the same card the guides do and links
+// to each venue's /place/:slug page. Read once per server instance; not a JSON
+// import, so @vercel/node need not type the whole file.
+let placeById: Map<string, Record<string, unknown>> | null = null;
+function placeIndex(): Map<string, Record<string, unknown>> {
+  if (placeById) return placeById;
+  try {
+    const raw = readFileSync(join(process.cwd(), "src", "data", "generated", "places.json"), "utf8");
+    placeById = new Map((JSON.parse(raw) as { id: string }[]).map((p) => [p.id, p as Record<string, unknown>]));
+  } catch {
+    placeById = new Map();
+  }
+  return placeById;
+}
 
 // "Dog-friendly places near you" taster for the homepage. Reads the visitor's
 // approximate location from Vercel's geo headers (no permission prompt, no third
@@ -96,10 +107,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Merge each ranked venue with its full card record (slug, category, street,
     // amenities, reactive, photo) so the carousel shows the same card as the
     // guides and links to /place/:slug.
+    const byId = placeIndex();
     const seen = new Set<string>();
     const out: Record<string, unknown>[] = [];
     for (const x of scored) {
-      const rec = PLACE_BY_ID.get(String(x.r.id));
+      const rec = byId.get(String(x.r.id));
       if (!rec) continue;
       const key = String(rec.name ?? "").toLowerCase().trim();
       if (!key || seen.has(key)) continue;
