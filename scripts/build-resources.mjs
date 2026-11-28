@@ -352,13 +352,24 @@ function streetOf(address) {
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Names a guide could use for a place: the full name, and the name without a
-// trailing qualifier ("The Old Rectory - Brean" -> "The Old Rectory"). Each must
-// be two or more words and not just a town name, so "Brean" or "Beach" never match.
+// Names a guide could use for a place: the full name, the name without a
+// trailing qualifier ("The Old Rectory - Brean" -> "The Old Rectory"), and the
+// name without a trailing town ("Chapel Farms Secure Dog Paddock Newquay" ->
+// "Chapel Farms Secure Dog Paddock"), which a guide's own text usually omits.
+// Each must be two or more words and not just a town name, so "Brean" or
+// "Beach" never match. The full name is always kept too, so dropping a town can
+// only add match chances, never remove them.
 function nameVariants(name, townNames) {
   const full = String(name || "").trim();
   const stripped = full.replace(/\s*(\s-\s|\s@\s?|\(|,\s).*$/, "").trim();
-  return [...new Set([full, stripped])].filter((v) => {
+  const deTowned = [full, stripped].flatMap((v) => {
+    const lower = v.toLowerCase();
+    for (const t of townNames) {
+      if (lower.endsWith(" " + t)) return [v.slice(0, v.length - (t.length + 1)).trim()];
+    }
+    return [];
+  });
+  return [...new Set([full, stripped, ...deTowned])].filter((v) => {
     const words = v.split(/\s+/).filter(Boolean);
     return words.length >= 2 && /\p{L}/u.test(v) && v.length >= 5 && !townNames.has(v.toLowerCase());
   });
