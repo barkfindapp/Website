@@ -507,6 +507,21 @@ const PLACES_SQL = `
     AND address IS NOT NULL
     AND public.content_town_of(address) = ANY($1)`;
 
+// Every dog-friendly venue with a photo and coordinates gets its own page
+// (/place/:slug), regardless of whether its town has a guide. Written to a
+// server-only places.json that the venue-page function and sitemap read.
+const ALL_PLACES_SQL = `
+  SELECT public.content_town_of(address) AS town, id, name, category, address,
+         dog_policy, amenities, website,
+         image_source, image_url, image_credit, image_credit_url, image_licence,
+         latitude, longitude
+  FROM public.locations
+  WHERE COALESCE(flagged, false) = false
+    AND dog_policy IN ('welcome', 'restricted')
+    AND image_url IS NOT NULL
+    AND latitude IS NOT NULL AND longitude IS NOT NULL
+    AND address IS NOT NULL`;
+
 // Transaction mode (port 6543) rather than session mode (5432) on Supabase's pooler: the build is
 // one read-only transaction, and session mode's 15 slots were full on 19 Oct 2026 (EMAXCONNSESSION).
 function transactionModeUrl(raw) {
@@ -540,6 +555,7 @@ async function readFromDatabase(url) {
     const photoRows = towns.length ? (await client.query(PHOTO_SQL, [towns])).rows : [];
     const ruleRows = towns.length ? (await client.query(RULES_SQL, [towns])).rows : [];
     const placeRows = towns.length ? (await client.query(PLACES_SQL, [towns])).rows : [];
+    const allPlaceRows = (await client.query(ALL_PLACES_SQL)).rows;
     await client.query("COMMIT");
     // Let the connection go as soon as the reads are done, before the rest of the build.
     await client.end().catch(() => {});
@@ -548,7 +564,7 @@ async function readFromDatabase(url) {
     for (const r of ruleRows) (rules[r.town] ||= []).push(r);
     const places = {};
     for (const r of placeRows) (places[r.town] ||= []).push(r);
-    return { pieces, geo: geoFromRows(geoRows), photos, rules, places };
+    return { pieces, geo: geoFromRows(geoRows), photos, rules, places, allPlaces: allPlaceRows };
   } finally {
     await client.end().catch(() => {});
   }
@@ -567,7 +583,7 @@ async function readFromFixture(path) {
     .map((p) => ({ meta: {}, ...p }));
   const places = {};
   for (const [town, rows] of Object.entries(raw.places || {})) places[town] = rows.filter((r) => r.flagged !== true);
-  return { pieces, geo: raw.geo || {}, photos: raw.photos || {}, rules: raw.rules || {}, places };
+  return { pieces, geo: raw.geo || {}, photos: raw.photos || {}, rules: raw.rules || {}, places, allPlaces: raw.allPlaces || [] };
 }
 
 function geoFromRows(rows) {
@@ -793,6 +809,31 @@ async function attachPlacePhotos(guides, warnings) {
   }
 }
 
+// Flatten every eligible venue into a page record: the same card fields the
+// guides use, plus a URL slug, town, coordinates and address. Slugs are made
+// unique with a short id suffix on the rare clash.
+function buildPlaces(allPlaces) {
+  const used = new Set();
+  const out = [];
+  for (const p of allPlaces) {
+    const base = slugify([p.name, p.town].filter(Boolean).join(" ")) || String(p.id).slice(0, 8);
+    let slug = base;
+    if (used.has(slug)) slug = `${base}-${String(p.id).slice(0, 6)}`;
+    while (used.has(slug)) slug = `${base}-${String(p.id).slice(0, 6)}-${used.size}`;
+    used.add(slug);
+    const { after, ...card } = placeCard(p, 0);
+    out.push({
+      slug,
+      town: p.town || null,
+      lat: p.latitude != null ? Number(p.latitude) : null,
+      lng: p.longitude != null ? Number(p.longitude) : null,
+      address: p.address || null,
+      ...card,
+    });
+  }
+  return out;
+}
+
 async function main() {
   const warnings = [];
   const today = ukToday();
@@ -810,7 +851,7 @@ async function main() {
   } else {
     source = "none (SUPABASE_DB_URL not set)";
     warnings.push("SUPABASE_DB_URL is not set: building the resources section with no content");
-    data = { pieces: [], geo: {}, photos: {}, rules: {}, places: {} };
+    data = { pieces: [], geo: {}, photos: {}, rules: {}, places: {}, allPlaces: [] };
   }
 
   const guides = buildGuides(data.pieces, data, today, warnings);
@@ -847,6 +888,12 @@ async function main() {
   await rm(join(OUT_DIR, "guides-manifest.json"), { force: true });
   await writeFile(join(OUT_DIR, "discover-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   await writeFile(join(OUT_DIR, "resources.json"), JSON.stringify(resources, null, 2) + "\n");
+
+  // Server-only: the venue-page function and the places sitemap read this; it is
+  // never imported into the client bundle.
+  const places = buildPlaces(data.allPlaces || []);
+  await writeFile(join(OUT_DIR, "places.json"), JSON.stringify(places) + "\n");
+  console.log(`resources: wrote ${places.length} venue page record(s)`);
 
   for (const w of warnings) console.warn(`resources: warning: ${w}`);
   console.log(`resources: source ${source}; ${guides.length} guide(s), ${news.length} news, ${events.length} upcoming event(s), ${pages.length} page(s)`);

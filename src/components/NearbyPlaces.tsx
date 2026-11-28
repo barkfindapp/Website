@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 
 // "Dog-friendly places near you": a location-aware taster on the homepage, fed by
-// /api/nearby (Vercel geo, no prompt). Cards rank by rating server-side, but no
-// rating is shown here, the number stays in the app. Each card links through to
-// the town's guide via Discover search.
+// /api/places (Vercel geo, no prompt). Cards rank by rating server-side, but no
+// rating is shown, the number stays in the app. Each card is the same shape as
+// the guide place cards and links to that venue's /place/:slug page.
+
+type Photo =
+  | { kind: "geograph" | "website"; src: string; credit?: string; creditUrl?: string | null; licence?: string; licenceUrl?: string | null }
+  | null;
 
 type Place = {
+  slug: string;
   id: string;
   name: string;
   town: string | null;
-  policy: string | null;
-  policyLabel: string | null;
-  image: string | null;
+  categoryLabel: string | null;
+  street: string | null;
+  policy: { kind: string; label: string } | null;
+  amenities: string[];
+  reactiveFriendly: boolean;
+  photo: Photo;
   distanceKm: number;
 };
 
@@ -26,22 +34,22 @@ function miles(km: number): string {
 
 function Card({ place }: { place: Place }) {
   const [failed, setFailed] = useState(false);
-  const href = place.town ? `/discover?q=${encodeURIComponent(place.town)}` : "/discover";
-  const sub = [place.town, miles(place.distanceKm)].filter(Boolean).join(" · ");
+  const meta = [place.categoryLabel, place.town, miles(place.distanceKm)].filter(Boolean).join(" · ");
+  const welcome = place.policy?.kind === "welcome";
   return (
     <a
-      href={href}
-      className="group block w-[250px] flex-shrink-0 snap-start overflow-hidden rounded-[22px] border border-[#EDE6D6] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#B74217]/30 hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+      href={`/place/${place.slug}`}
+      className="group flex w-[250px] flex-shrink-0 snap-start flex-col overflow-hidden rounded-[22px] border border-[#EDE6D6] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#B74217]/30 hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
     >
       <div className="relative h-[150px] bg-[#F5F1E9]">
-        {place.image && !failed ? (
+        {place.photo && !failed ? (
           <img
-            src={place.image}
+            src={place.photo.src}
             alt={place.name}
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className="h-full w-full object-cover"
+            className={place.photo.kind === "website" ? "h-full w-full object-contain p-2" : "h-full w-full object-cover"}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-4 text-center">
@@ -49,15 +57,28 @@ function Card({ place }: { place: Place }) {
             <i aria-hidden="true" className="mt-2.5 block h-[3px] w-10 rounded-sm bg-[#B74217]" />
           </div>
         )}
-        {place.policyLabel && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#3f6b44] shadow-sm backdrop-blur-sm">
-            {place.policyLabel}
+      </div>
+      <div className="flex flex-1 flex-col px-[18px] pb-[18px] pt-3.5">
+        <p className="truncate text-[16px] font-extrabold text-[#1a1a1a]">{place.name}</p>
+        {meta && <p className="mt-0.5 truncate text-sm text-[#6b6b6b]">{meta}</p>}
+        {place.reactiveFriendly && (
+          <span className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E2F0EF] px-2.5 py-1 text-[12px] font-bold text-[#2F6F6C]">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3F8C89]" />
+            Good for a reactive dog
           </span>
         )}
-      </div>
-      <div className="px-[18px] pb-[18px] pt-3.5">
-        <p className="truncate text-[16px] font-extrabold text-[#1a1a1a]">{place.name}</p>
-        {sub && <p className="mt-0.5 truncate text-sm text-[#6b6b6b]">{sub}</p>}
+        {(place.policy || place.amenities.length > 0) && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {place.policy && (
+              <span className={`rounded-full border px-[11px] py-1 text-xs font-bold ${welcome ? "border-[#96BD99]/50 bg-[#EEF5EE] text-[#3f6b44]" : "border-[#EDE6D6] bg-[#F5F1E9] text-[#1a1a1a]"}`}>
+                {place.policy.label}
+              </span>
+            )}
+            {place.amenities.slice(0, 2).map((a) => (
+              <span key={a} className="rounded-full border border-[#EDE6D6] bg-[#F5F1E9] px-[11px] py-1 text-xs font-bold text-[#1a1a1a]">{a}</span>
+            ))}
+          </div>
+        )}
       </div>
     </a>
   );
@@ -82,7 +103,7 @@ export default function NearbyPlaces() {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/nearby")
+    fetch("/api/places")
       .then((r) => r.json())
       .then((d: Payload) => {
         if (!live) return;
@@ -99,14 +120,10 @@ export default function NearbyPlaces() {
     };
   }, []);
 
-  // Nothing worth showing (no coverage reachable, or the request failed): collapse.
   if (status === "empty") return null;
 
   const city = data?.city && data.city !== "you" ? data.city : "you";
-
-  const scrollBy = (dir: 1 | -1) => {
-    scroller.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
-  };
+  const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
 
   return (
     <section className="bg-[#FAF6EC] py-16 md:py-20">
@@ -116,29 +133,16 @@ export default function NearbyPlaces() {
             Dog-friendly places near <span className="text-[#B74217]">{city}</span>
           </h2>
           <div className="hidden flex-shrink-0 gap-2 md:flex">
-            <button
-              type="button"
-              aria-label="Scroll left"
-              onClick={() => scrollBy(-1)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]"
-            >
+            <button type="button" aria-label="Scroll left" onClick={() => scrollBy(-1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
             </button>
-            <button
-              type="button"
-              aria-label="Scroll right"
-              onClick={() => scrollBy(1)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]"
-            >
+            <button type="button" aria-label="Scroll right" onClick={() => scrollBy(1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
             </button>
           </div>
         </div>
 
-        <div
-          ref={scroller}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
+        <div ref={scroller} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {status === "loading"
             ? Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
             : data!.places.map((p) => <Card key={p.id} place={p} />)}
