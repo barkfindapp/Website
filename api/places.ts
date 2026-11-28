@@ -102,9 +102,15 @@ function renderVenue(p: Record<string, unknown>): string {
     // No shell captured (e.g. a cold path): serve a minimal but valid document.
     return `<!doctype html><html lang="en"><head><meta charset="utf-8" />\n    ${head}\n</head><body><div id="root">${content}</div></body></html>`;
   }
+  // Strip the shell's homepage head tags so the venue's own ones are the only
+  // set: two canonicals make Google ignore both, and duplicate og/twitter tags
+  // leave scrapers to guess. The venue versions are injected via `head` below.
   return s
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta\s+name="description"[^>]*>/i, "")
+    .replace(/<link\s+rel="canonical"[^>]*>/gi, "")
+    .replace(/<meta\s+property="og:[^"]*"[^>]*>/gi, "")
+    .replace(/<meta\s+name="twitter:[^"]*"[^>]*>/gi, "")
     .replace(/<\/head>/i, `    ${head}\n  </head>`)
     .replace(/<div id="root">\s*<\/div>/i, `<div id="root">${content}</div>`);
 }
