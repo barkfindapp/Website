@@ -24,7 +24,12 @@ async function run() {
   if (!existsSync(SITEMAP)) throw new Error("dist/sitemap.xml not found. Run `vite build` first.");
   if (!existsSync(RESOURCES)) throw new Error("resources.json not found. Run scripts/build-resources.mjs first.");
 
-  const { pages, guides = [], news = [] } = JSON.parse(await readFile(RESOURCES, "utf8"));
+  const { pages, guides = [], news = [], today } = JSON.parse(await readFile(RESOURCES, "utf8"));
+  const lastmod = today || new Date().toISOString().slice(0, 10);
+
+  // Pages sitemap: the static base (public/sitemap.xml, copied into dist) plus the
+  // resources section's published pages. Written to its own file; dist/sitemap.xml
+  // becomes a sitemap index below.
   const xml = await readFile(SITEMAP, "utf8");
   const entries = pages
     .map(
@@ -36,9 +41,36 @@ async function run() {
   </url>`
     )
     .join("\n");
-  const out = xml.replace(/\s*<\/urlset>\s*$/, `\n${entries}\n</urlset>\n`);
-  await writeFile(SITEMAP, out);
-  console.log(`resources: added ${pages.length} URL(s) to dist/sitemap.xml`);
+  await writeFile(join(ROOT, "dist", "sitemap-pages.xml"), xml.replace(/\s*<\/urlset>\s*$/, `\n${entries}\n</urlset>\n`));
+
+  // Venue pages sitemap, chunked at 45k URLs per file (the spec limit is 50k).
+  const PLACES = join(ROOT, "src", "data", "generated", "places.json");
+  const places = existsSync(PLACES) ? JSON.parse(await readFile(PLACES, "utf8")) : [];
+  const CHUNK = 45000;
+  const placeFiles = [];
+  for (let i = 0; i < places.length; i += CHUNK) {
+    const body = places
+      .slice(i, i + CHUNK)
+      .map((p) => `  <url>\n    <loc>${SITE_URL}/place/${p.slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>`)
+      .join("\n");
+    const file = `sitemap-places-${placeFiles.length + 1}.xml`;
+    await writeFile(join(ROOT, "dist", file), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
+    placeFiles.push(file);
+  }
+
+  // dist/sitemap.xml (what robots.txt points at) becomes a sitemap index.
+  const indexEntries = ["sitemap-pages.xml", ...placeFiles]
+    .map((f) => `  <sitemap>\n    <loc>${SITE_URL}/${f}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`)
+    .join("\n");
+  await writeFile(SITEMAP, `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexEntries}\n</sitemapindex>\n`);
+  console.log(`resources: sitemap index -> ${pages.length} page URL(s) + ${places.length} venue URL(s) in ${placeFiles.length} file(s)`);
+
+  // Capture the clean HTML shell for the venue-page SSR function BEFORE prerender
+  // overwrites dist/index.html with the rendered homepage.
+  const shell = join(ROOT, "dist", "index.html");
+  if (existsSync(shell)) {
+    await writeFile(join(ROOT, "src", "data", "generated", "page-template.html"), await readFile(shell, "utf8"));
+  }
 
   const has = (path) => pages.some((p) => p.path === path);
   const line = (title, path, note) => `- [${title}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;

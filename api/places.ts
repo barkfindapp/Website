@@ -24,6 +24,91 @@ function index() {
   return idx;
 }
 
+// The clean HTML shell (vite's index.html, captured before prerender), used to
+// server-render /place/:slug so crawlers get real HTML. Read once per instance.
+let shellHtml: string | null = null;
+function shell(): string {
+  if (shellHtml != null) return shellHtml;
+  try {
+    shellHtml = readFileSync(join(process.cwd(), "src", "data", "generated", "page-template.html"), "utf8");
+  } catch {
+    shellHtml = "";
+  }
+  return shellHtml;
+}
+
+const SITE = "https://www.barkfind.com";
+const esc = (s: unknown) =>
+  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// Server-render a venue into the app shell: venue <head> (title, description,
+// canonical, OG, LocalBusiness JSON-LD), the data on window.__PLACE__ so the SPA
+// renders it with no fetch and no flash, and a plain content block in #root for
+// crawlers (the SPA replaces it on boot).
+function renderVenue(p: Record<string, unknown>): string {
+  const name = String(p.name ?? "");
+  const town = p.town ? String(p.town) : "";
+  const catLabel = p.categoryLabel ? String(p.categoryLabel) : "";
+  const policy = p.policy as { kind?: string; label?: string } | null;
+  const photo = p.photo as { src?: string } | null;
+  const amenities = Array.isArray(p.amenities) ? (p.amenities as string[]) : [];
+  const address = p.address ? String(p.address) : "";
+
+  const title = `${name}${town ? `, ${town}` : ""}: dog-friendly | BarkFind`;
+  const policyLine = policy ? (policy.kind === "welcome" ? "Dogs are welcome here." : "Dogs are welcome in parts of this venue.") : "";
+  const desc = [`${name}${town ? ` in ${town}` : ""} is a dog-friendly ${catLabel ? catLabel.toLowerCase() : "place"}.`, policyLine].filter(Boolean).join(" ");
+  const canonical = `${SITE}/place/${String(p.slug ?? "")}`;
+  const image = photo?.src ? String(photo.src) : `${SITE}/og-default.jpg`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name,
+    url: canonical,
+    ...(address ? { address } : {}),
+    ...(p.lat != null && p.lng != null ? { geo: { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng } } : {}),
+    ...(photo?.src ? { image: String(photo.src) } : {}),
+    areaServed: { "@type": "Country", name: "United Kingdom" },
+  };
+
+  const head = [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(desc)}" />`,
+    `<link rel="canonical" href="${esc(canonical)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="BarkFind" />`,
+    `<meta property="og:locale" content="en_GB" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(desc)}" />`,
+    `<meta property="og:url" content="${esc(canonical)}" />`,
+    `<meta property="og:image" content="${esc(image)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>`,
+    `<script>window.__PLACE__=${JSON.stringify(p).replace(/</g, "\\u003c")}</script>`,
+  ].join("\n    ");
+
+  const content =
+    `<main style="max-width:640px;margin:40px auto;padding:0 24px;font-family:system-ui,sans-serif">` +
+    `<h1>${esc(name)}</h1>` +
+    `<p>${esc([catLabel, town].filter(Boolean).join(" \u00b7 "))}</p>` +
+    (policyLine ? `<p>${esc(policyLine)}</p>` : "") +
+    (amenities.length ? `<ul>${amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : "") +
+    (address ? `<p>${esc(address)}</p>` : "") +
+    `<p><a href="/discover">More dog-friendly places on BarkFind</a></p>` +
+    `</main>`;
+
+  const s = shell();
+  if (!s) {
+    // No shell captured (e.g. a cold path): serve a minimal but valid document.
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8" />\n    ${head}\n</head><body><div id="root">${content}</div></body></html>`;
+  }
+  return s
+    .replace(/<title>[\s\S]*?<\/title>/i, "")
+    .replace(/<meta\s+name="description"[^>]*>/i, "")
+    .replace(/<\/head>/i, `    ${head}\n  </head>`)
+    .replace(/<div id="root">\s*<\/div>/i, `<div id="root">${content}</div>`);
+}
+
 // "Dog-friendly places near you": the visitor's approximate location comes from
 // Vercel's geo headers (no permission prompt, no third party). Ranking uses the
 // rating, but the rating itself is never sent to the client: the website keeps
@@ -52,7 +137,22 @@ function band(d: number) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Single venue by slug (the /place/:slug page).
+  // Server-rendered HTML for /place/:slug (rewritten here as ?page=<slug>).
+  const page = String(req.query.page ?? "").trim();
+  if (page) {
+    const place = index().bySlug.get(page);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    if (!place) {
+      res.setHeader("X-Robots-Tag", "noindex");
+      return res.status(404).send(
+        `<!doctype html><meta charset="utf-8" /><title>Not found | BarkFind</title><p>That place is not on BarkFind. <a href="/discover">Browse Discover</a>.</p>`
+      );
+    }
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=86400, stale-while-revalidate=604800");
+    return res.status(200).send(renderVenue(place));
+  }
+
+  // Single venue by slug (JSON, used for client-side navigation to /place/:slug).
   const slug = String(req.query.slug ?? "").trim();
   if (slug) {
     const place = index().bySlug.get(slug);

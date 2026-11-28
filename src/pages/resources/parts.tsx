@@ -392,23 +392,28 @@ function LockedStrip() {
 }
 
 export function PlaceCard({ place }: { place: PlaceTeaser }) {
-  return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[22px] border border-[#EDE6D6] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
+  const reactiveCls =
+    "mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#E2F0EF] px-2.5 py-1 text-[12px] font-bold text-[#2F6F6C]";
+  const body = (
+    <>
       <PlacePhoto place={place} />
       <div className="px-[18px] pb-4 pt-3.5">
         <h3 className="text-[17px] font-extrabold leading-snug text-[#1a1a1a]">{place.name}</h3>
         {(place.categoryLabel || place.street) && (
           <p className="mt-0.5 text-sm text-[#6b6b6b]">{[place.categoryLabel, place.street].filter(Boolean).join(" · ")}</p>
         )}
-        {place.reactiveFriendly && (
-          <a
-            href="/reactive-dogs"
-            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#E2F0EF] px-2.5 py-1 text-[12px] font-bold text-[#2F6F6C] hover:bg-[#D2E8E6] transition-colors"
-          >
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3F8C89]" />
-            Good for a reactive dog
-          </a>
-        )}
+        {place.reactiveFriendly &&
+          (place.slug ? (
+            <span className={reactiveCls}>
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3F8C89]" />
+              Good for a reactive dog
+            </span>
+          ) : (
+            <a href="/reactive-dogs" className={`${reactiveCls} transition-colors hover:bg-[#D2E8E6]`}>
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3F8C89]" />
+              Good for a reactive dog
+            </a>
+          ))}
         {(place.policy || place.amenities.length > 0) && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {place.policy && <PolicyChip policy={place.policy} />}
@@ -416,6 +421,31 @@ export function PlaceCard({ place }: { place: PlaceTeaser }) {
           </div>
         )}
       </div>
+    </>
+  );
+
+  // With a page, the whole card links to it. Without one, keep the old card whose
+  // locked strip scrolls to the download box.
+  if (place.slug) {
+    return (
+      <a
+        href={`/place/${place.slug}`}
+        className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#EDE6D6] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#B74217]/30 hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+      >
+        {body}
+        <div className="mt-auto flex items-center gap-2 border-t border-[#EDE6D6] bg-[#F5F1E9] px-[18px] py-2.5 text-xs font-bold text-[#6b6b6b] transition group-hover:text-[#B74217]">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          Mylo's verdict, opening times and reviews are in the app
+        </div>
+      </a>
+    );
+  }
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[22px] border border-[#EDE6D6] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
+      {body}
       <LockedStrip />
     </article>
   );

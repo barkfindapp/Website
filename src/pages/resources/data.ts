@@ -28,6 +28,9 @@ export type GuidePhoto = {
 // ratings, opening hours, Mylo verdicts or review text.
 export type PlaceTeaser = {
   id: string;
+  // Slug of this venue's /place/:slug page, when it has one (dog-friendly with a
+  // photo and coordinates). Null for venues without a page; those cards do not link.
+  slug?: string | null;
   name: string;
   category: string | null;
   categoryLabel: string | null;
