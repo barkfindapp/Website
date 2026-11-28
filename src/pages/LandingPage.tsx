@@ -231,7 +231,7 @@ function AppShowcase() {
   const [active, setActive] = useState(initialTab);
 
   return (
-    <section className="py-24 bg-white overflow-hidden">
+    <section className="pt-10 md:pt-12 pb-24 bg-white overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-14">
           <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">The App</p>
