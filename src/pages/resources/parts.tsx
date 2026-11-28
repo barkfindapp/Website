@@ -1,5 +1,6 @@
 import { ANDROID_LIVE, LAUNCHED } from "../../data/launch";
 import { useDownloadHref } from "../../lib/platform";
+import { useVenuePhotoFit } from "../../lib/venuePhoto";
 import { useState } from "react";
 import { dateParts, formatDate, type EventItem, type Guide, type GuidePhoto, type NewsPost, type PlaceTeaser } from "./data";
 
@@ -340,15 +341,17 @@ function PolicyChip({ policy }: { policy: NonNullable<PlaceTeaser["policy"]> }) 
 
 function PlacePhoto({ place }: { place: PlaceTeaser }) {
   const [failed, setFailed] = useState(false);
+  const fit = useVenuePhotoFit();
   const photo = place.photo;
   if (!photo || failed) return <CategoryTile category={place.category} label={place.categoryLabel} />;
   const link = "underline underline-offset-2 hover:text-white";
   return (
     <div className="relative h-[150px] bg-[#F5F1E9]">
       {photo.kind === "website" ? (
-        // Venue's own photo: hotlinked, never copied, no referrer sent. Shown whole
-        // on cream (contain, not cover) so a logo is never cropped.
-        <img src={photo.src} alt={place.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full object-contain p-2" />
+        // Venue's own photo: hotlinked, never copied, no referrer sent. A photo
+        // fills the card; only a logo-shaped image is shown whole on cream, so a
+        // real photo is no longer letterboxed. See useVenuePhotoFit.
+        <img src={photo.src} alt={place.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} onLoad={fit.onLoad} className={fit.cls} />
       ) : (
         <img src={photo.src} alt={place.name} width={photo.width} height={photo.height} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
       )}

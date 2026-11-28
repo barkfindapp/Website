@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useVenuePhotoFit } from "../lib/venuePhoto";
 
 // "Dog-friendly places near you": a location-aware taster on the homepage, fed by
 // /api/places (Vercel geo, no prompt). Cards rank by rating server-side, but no
@@ -34,6 +35,7 @@ function miles(km: number): string {
 
 function Card({ place }: { place: Place }) {
   const [failed, setFailed] = useState(false);
+  const fit = useVenuePhotoFit();
   const meta = [place.categoryLabel, place.town, miles(place.distanceKm)].filter(Boolean).join(" · ");
   const welcome = place.policy?.kind === "welcome";
   return (
@@ -49,7 +51,8 @@ function Card({ place }: { place: Place }) {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className={place.photo.kind === "website" ? "h-full w-full object-contain p-2" : "h-full w-full object-cover"}
+            onLoad={place.photo.kind === "website" ? fit.onLoad : undefined}
+            className={place.photo.kind === "website" ? fit.cls : "h-full w-full object-cover"}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-4 text-center">
@@ -126,7 +129,7 @@ export default function NearbyPlaces() {
   const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
 
   return (
-    <section className="bg-[#FAF6EC] py-16 md:py-20">
+    <section className="bg-white pt-16 md:pt-20 pb-8 md:pb-10">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="font-serif text-2xl text-[#1a1a1a] md:text-3xl">
