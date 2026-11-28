@@ -1,5 +1,13 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
+import places from "../src/data/generated/places.json";
+
+// Card records by venue id (slug, name, category, street, policy, amenities,
+// reactive, photo), so the nearby carousel renders the same card the guides do
+// and can link to each venue's /place/:slug page.
+const PLACE_BY_ID = new Map<string, Record<string, unknown>>(
+  (places as { id: string }[]).map((p) => [p.id, p as Record<string, unknown>])
+);
 
 // "Dog-friendly places near you" taster for the homepage. Reads the visitor's
 // approximate location from Vercel's geo headers (no permission prompt, no third
@@ -13,23 +21,6 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 // Fallback when a request carries no geo (localhost, or geo stripped): central
 // Bristol, where coverage is strong, so the section still fills in development.
 const DEFAULT = { lat: 51.4545, lng: -2.5879, city: "Bristol" };
-
-const POLICY_LABEL: Record<string, string> = {
-  welcome: "Dogs welcome",
-  restricted: "Dogs in parts",
-};
-
-type Place = {
-  id: string;
-  name: string;
-  town: string | null;
-  policy: string | null;
-  policyLabel: string | null;
-  image: string | null;
-  imageCredit: string | null;
-  imageCreditUrl: string | null;
-  distanceKm: number;
-};
 
 function haversine(aLat: number, aLng: number, bLat: number, bLng: number) {
   const R = 6371;
@@ -45,16 +36,6 @@ function haversine(aLat: number, aLng: number, bLat: number, bLng: number) {
 // Nearer bands come first; within a band the better-rated venue wins.
 function band(d: number) {
   return d <= 25 ? 0 : d <= 50 ? 1 : d <= 100 ? 2 : 3;
-}
-
-// UK Google addresses read "<street>, <Town> <POSTCODE>, UK". The town is the
-// last comma segment before the country, with the postcode stripped.
-function townOf(address: string | null): string | null {
-  if (!address) return null;
-  const a = address.replace(/,?\s*(UK|United Kingdom)\s*$/i, "").trim();
-  const seg = a.split(",").map((s) => s.trim()).filter(Boolean).pop() || "";
-  const town = seg.replace(/\s+[A-Z]{1,2}\d[A-Z\d]?(\s*\d[A-Z]{2})?\s*$/i, "").trim();
-  return town || seg || null;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -112,32 +93,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         band(a.dist) - band(b.dist) || b.score - a.score || b.reviews - a.reviews
     );
 
+    // Merge each ranked venue with its full card record (slug, category, street,
+    // amenities, reactive, photo) so the carousel shows the same card as the
+    // guides and links to /place/:slug.
     const seen = new Set<string>();
-    const places: Place[] = [];
+    const out: Record<string, unknown>[] = [];
     for (const x of scored) {
-      const name = String(x.r.name ?? "").trim();
-      const key = name.toLowerCase();
-      if (!name || seen.has(key)) continue;
+      const rec = PLACE_BY_ID.get(String(x.r.id));
+      if (!rec) continue;
+      const key = String(rec.name ?? "").toLowerCase().trim();
+      if (!key || seen.has(key)) continue;
       seen.add(key);
-      const policy = (x.r.dog_policy as string) ?? null;
-      places.push({
-        id: String(x.r.id),
-        name,
-        town: townOf((x.r.address as string) ?? null),
-        policy,
-        policyLabel: (policy && POLICY_LABEL[policy]) ?? null,
-        image: (x.r.image_url as string) ?? null,
-        imageCredit: (x.r.image_credit as string) ?? null,
-        imageCreditUrl: (x.r.image_credit_url as string) ?? null,
-        distanceKm: Math.round(x.dist * 10) / 10,
-      });
-      if (places.length >= 12) break;
+      out.push({ ...rec, distanceKm: Math.round(x.dist * 10) / 10 });
+      if (out.length >= 12) break;
     }
 
     // Per-visitor (geo) result: keep it out of shared caches, let the browser
     // hold it briefly.
     res.setHeader("Cache-Control", "private, max-age=300");
-    return res.status(200).json({ city, places });
+    return res.status(200).json({ city, places: out });
   } catch {
     return res.status(200).json({ city, places: [] });
   }

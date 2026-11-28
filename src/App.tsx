@@ -17,6 +17,9 @@ import { lazy, Suspense } from "react";
 // visitor downloads. Keeps the codes out of everything except the creator pages.
 const CreatorPage = lazy(() => import("./pages/CreatorPage"));
 
+// Per-venue pages: /place/:slug. Lazy so this chunk loads only on a venue page.
+const VenuePage = lazy(() => import("./pages/VenuePage"));
+
 // Discover section (/discover, /dog-friendly, /news, /events). Its build-time
 // content JSON ships in this chunk only, so the homepage bundle does not grow.
 const ResourcesRoutes = lazy(() => import("./pages/resources/ResourcesRoutes"));
@@ -53,6 +56,15 @@ export default function App() {
     return (
       <Suspense fallback={null}>
         <CreatorPage slug={slug} />
+      </Suspense>
+    );
+  }
+  // Per-venue pages: /place/:slug.
+  if (path.startsWith("/place/")) {
+    const slug = decodeURIComponent(path.slice("/place/".length)).replace(/\/+$/, "");
+    return (
+      <Suspense fallback={null}>
+        <VenuePage slug={slug} />
       </Suspense>
     );
   }
