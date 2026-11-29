@@ -173,16 +173,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ place });
   }
 
-  // Otherwise the "near you" carousel.
+  // Otherwise the "near you" carousel. A visitor can set their own location
+  // (lat/lng/city query params, from "use my location" or a typed town/postcode)
+  // for a better result; otherwise fall back to Vercel's approximate IP geo.
+  const qLat = Number(req.query.lat);
+  const qLng = Number(req.query.lng);
+  const qCity = typeof req.query.city === "string" ? req.query.city.slice(0, 80) : "";
+  const manual = Number.isFinite(qLat) && Number.isFinite(qLng) && Math.abs(qLat) <= 90 && Math.abs(qLng) <= 180;
+
   const h = req.headers;
   const latH = Number(h["x-vercel-ip-latitude"]);
   const lngH = Number(h["x-vercel-ip-longitude"]);
   const rawCity = h["x-vercel-ip-city"];
   const cityH = typeof rawCity === "string" ? safeDecode(rawCity) : "";
   const hasGeo = Number.isFinite(latH) && Number.isFinite(lngH);
-  const lat = hasGeo ? latH : DEFAULT.lat;
-  const lng = hasGeo ? lngH : DEFAULT.lng;
-  const city = cityH || (hasGeo ? "you" : DEFAULT.city);
+  const lat = manual ? qLat : hasGeo ? latH : DEFAULT.lat;
+  const lng = manual ? qLng : hasGeo ? lngH : DEFAULT.lng;
+  const city = manual ? qCity || "you" : cityH || (hasGeo ? "you" : DEFAULT.city);
 
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     return res.status(200).json({ city, places: [] });
