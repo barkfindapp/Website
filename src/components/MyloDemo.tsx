@@ -15,16 +15,19 @@ import { useDownloadHref } from "../lib/platform";
 
 type Place = {
   name: string;
-  img: string; // the venue's own website photo (image_source = "website")
+  img: string; // the venue's or org's own photo (or a credited Geograph photo)
+  credit?: string; // photo credit, shown on the thumbnail (required for Geograph)
   bf?: number; // BarkFind paw rating, omitted where the real row has none
   google: number;
   dist: string; // illustrative, like any "near me" result
   amenities: string[];
-  rule?: string; // a council/seasonal dog rule, shown as a teal pill (beaches)
+  rule?: string; // a council/seasonal dog rule, shown as a teal pill
 };
 
 type Demo = { q: string; a: string; influence?: string; place: Place };
 
+// Every place here has a BarkFind paw rating and a real photo. Ratings and
+// amenities are the live directory values (pulled 29 Nov 2026).
 const DEMOS: Demo[] = [
   {
     q: "A dog-friendly pub for Sunday lunch",
@@ -37,13 +40,23 @@ const DEMOS: Demo[] = [
   },
   {
     q: "A secure field for my reactive dog",
-    a: "For a reactive dog, a secure field takes the pressure off. Nailsea & Backwell is fully fenced with an off-lead area, so you get it to yourselves and nothing appears round a corner.",
+    a: "For a reactive dog, a secure field takes the pressure off. Woof Hall near Highbridge is fully fenced with an off-lead area and fresh water, so you get it to yourselves and nothing appears round a corner.",
     influence:
       "Because you said reactive, I skipped the busy parks and went to a private, fully fenced field where no other dog can turn up.",
     place: {
-      name: "Nailsea & Backwell Secure Dog Field",
-      img: "https://static.wixstatic.com/media/785019_856eee88f0f24024ab685122d47f631f~mv2.png/v1/fit/w_360,h_360,al_c/785019_856eee88f0f24024ab685122d47f631f~mv2.png",
-      google: 4.8, dist: "1.4 mi", amenities: ["Fully fenced", "Off-lead"],
+      name: "Woof Hall & Dog Field",
+      img: "https://static.wixstatic.com/media/1e4e65_501b9cdf3b534775b9d3b11f99f5dd02~mv2.jpg/v1/fit/w_360,h_360,al_c/1e4e65_501b9cdf3b534775b9d3b11f99f5dd02~mv2.jpg",
+      bf: 4.8, google: 4.8, dist: "1.4 mi", amenities: ["Fully fenced", "Off-lead", "Fresh water"],
+    },
+  },
+  {
+    q: "Off-lead woods for a long walk",
+    a: "Weston Woods is a local favourite: open woodland above the seafront with off-lead trails, plenty of shade on a warm day and a car park up the top.",
+    place: {
+      name: "Weston Woods",
+      img: "https://kwwnwniyijeuorpbyvmn.supabase.co/storage/v1/object/public/location-photos/geograph/f87a2dd1-7cc0-46d4-a5bc-809e1a349d2f.jpg?v=1788099262577",
+      credit: "Oliver Mills · CC BY-SA",
+      bf: 4.9, google: 4.8, dist: "0.6 mi", amenities: ["Off-lead", "Shaded", "Car park"],
     },
   },
   {
@@ -52,16 +65,16 @@ const DEMOS: Demo[] = [
     place: {
       name: "The Boathouse Uphill",
       img: "https://static.wixstatic.com/media/c9a67c_41075a480803456c9f6f2e40902f1d16~mv2.jpg/v1/fit/w_360,h_360,al_c/c9a67c_41075a480803456c9f6f2e40902f1d16~mv2.jpg",
-      bf: 4.4, google: 4.5, dist: "0.6 mi", amenities: ["Dog menu", "Puppuccinos", "Water bowls"],
+      bf: 4.4, google: 4.5, dist: "0.9 mi", amenities: ["Dog menu", "Puppuccinos", "Water bowls"],
     },
   },
   {
     q: "A dog-friendly beach my dog can run on",
-    a: "Chapel Porth is a dramatic National Trust cove with a car park right by the sand. Dogs are welcome, just mind the seasonal ban: no dogs 10 to 6 through July and August, so go early or late those months.",
+    a: "Lantic Bay is a stunning National Trust cove, a steep walk down to quiet sand with dogs welcome. Keep them under control near the cliff path and you've got the place to yourselves.",
     place: {
-      name: "Chapel Porth Beach",
-      img: "https://nt.global.ssl.fastly.net/binaries/content/gallery/website/national/regions/cornwall/places/chapel-porth/library/autumn/walkers-chapel-porth-cornwall-1592738.jpg?auto=webp&width=480&crop=16:9",
-      google: 4.8, dist: "2.1 mi", amenities: ["Car park"], rule: "No dogs 10–6, Jul & Aug",
+      name: "National Trust - Lantic Bay",
+      img: "https://nt.global.ssl.fastly.net/binaries/content/gallery/website/national/regions/cornwall/places/lantivet-bay/library/view-over-lantivet-bay-pencarrow-head-cornwall-1361158.jpg?auto=webp&width=480&crop=16:9",
+      bf: 4.0, google: 4.6, dist: "2.1 mi", amenities: ["Car park"], rule: "Keep dogs under control",
     },
   },
 ];
@@ -102,14 +115,21 @@ function PlacePhoto({ place }: { place: Place }) {
     );
   }
   return (
-    <img
-      src={place.img}
-      alt={place.name}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className="h-full w-full object-cover"
-    />
+    <>
+      <img
+        src={place.img}
+        alt={place.name}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-cover"
+      />
+      {place.credit && (
+        <span className="absolute inset-x-0 bottom-0 truncate bg-black/45 px-1 py-px text-[7px] leading-tight text-white/95">
+          {place.credit}
+        </span>
+      )}
+    </>
   );
 }
 
