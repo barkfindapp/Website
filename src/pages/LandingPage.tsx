@@ -1095,9 +1095,24 @@ function DownloadCTA() {
 
       <div className="relative max-w-2xl mx-auto px-6 text-center">
         <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-5">Get BarkFind</h2>
-        <p className="text-white/80 text-lg mb-8 leading-relaxed">
-          Download BarkFind free and start a 14-day free trial.
+        <p className="text-white/85 text-lg mb-7 leading-relaxed">
+          The map that knows your dog. Find places that genuinely suit them, not just places that tolerate dogs.
         </p>
+        <ul className="mb-9 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
+          {[
+            "45,000+ dog-friendly places on one map",
+            "Matched to your dog's temperament",
+            "Ask Mylo when you're not sure",
+            "Free to browse, 14-day free trial",
+          ].map((b) => (
+            <li key={b} className="inline-flex items-center gap-2 text-[15px] font-semibold text-white/90">
+              <span className="grid h-5 w-5 flex-shrink-0 place-items-center rounded-full bg-white/15 text-white">
+                <Lu size={13}><path d="M5 13l4 4L19 7" /></Lu>
+              </span>
+              {b}
+            </li>
+          ))}
+        </ul>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           {ANDROID_LIVE ? ordered(android, appStoreBadge, playButton) : appStoreBadge}
         </div>

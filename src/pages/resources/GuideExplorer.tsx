@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { groupByCounty, slug, type Guide } from "./data";
 import { GuideCard, plural } from "./parts";
+import { Chip, Lu } from "../../components/chips";
 
 // The faceted town-guide explorer: a persistent left rail (reactive toggle,
 // multi-select Region and Highlight facets with live counts, clear-all) over a
@@ -124,18 +125,14 @@ export default function GuideExplorer({ guides, query }: { guides: Guide[]; quer
             setReactive(v);
             writeParam("reactive", v ? "1" : "");
           }}
-          className={`flex w-full items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-bold transition ${
-            reactive
-              ? "border-[#3F8C89] bg-[#3F8C89] text-white"
-              : "border-[#cfe3e1] bg-[#E7F1F0] text-[#2F6F6C] hover:border-[#3F8C89]/60"
-          }`}
+          className="inline-flex self-start rounded-full transition hover:opacity-90"
         >
-          <span
-            className={`relative h-5 w-9 flex-shrink-0 rounded-full transition ${reactive ? "bg-white/40" : "bg-[#cfe3e1]"}`}
-          >
-            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${reactive ? "left-[18px]" : "left-0.5"}`} />
-          </span>
-          Good for reactive dogs
+          <Chip
+            label="Good for reactive dogs"
+            cat="teal"
+            selected={reactive}
+            icon={<Lu><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z" /></Lu>}
+          />
         </button>
       )}
 
@@ -274,19 +271,24 @@ export default function GuideExplorer({ guides, query }: { guides: Guide[]; quer
           </p>
           <label className="inline-flex items-center gap-2 text-sm">
             <span className="font-semibold text-[#6b6b6b]">Sort</span>
-            <select
-              value={sort}
-              onChange={(e) => {
-                const v = e.target.value as Sort;
-                setSort(v);
-                writeParam("sort", v === "county" ? "" : v);
-              }}
-              className="rounded-full border border-[#d8cfbd] bg-white px-3.5 py-1.5 text-sm font-bold text-[#1a1a1a] focus:border-[#B74217] focus:outline-none"
-            >
-              <option value="county">Group by county</option>
-              <option value="az">Town A–Z</option>
-              <option value="places">Most places</option>
-            </select>
+            <span className="relative inline-flex">
+              <select
+                value={sort}
+                onChange={(e) => {
+                  const v = e.target.value as Sort;
+                  setSort(v);
+                  writeParam("sort", v === "county" ? "" : v);
+                }}
+                className="appearance-none rounded-full border border-[#d8cfbd] bg-white py-1.5 pl-3.5 pr-9 text-sm font-bold text-[#1a1a1a] focus:border-[#B74217] focus:outline-none"
+              >
+                <option value="county">Group by county</option>
+                <option value="az">Town A–Z</option>
+                <option value="places">Most places</option>
+              </select>
+              <svg className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6b6b6b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
           </label>
         </div>
 
