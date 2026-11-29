@@ -258,7 +258,7 @@ export default function NearbyPlaces() {
   const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
 
   return (
-    <section className="bg-white pt-16 md:pt-20 pb-8 md:pb-10">
+    <section className="bg-white pt-10 md:pt-20 pb-8 md:pb-10">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 className="font-serif text-2xl text-[#1a1a1a] md:text-3xl">

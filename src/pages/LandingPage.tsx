@@ -3,6 +3,7 @@ import { useSeo, organizationSchema, softwareApplicationSchema, faqSchema } from
 import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
+import MyloDemo from "../components/MyloDemo";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 import { Lu, Paw, Chip, type CatKey } from "../components/chips";
@@ -24,7 +25,7 @@ function Banner({ bg, id, children }: { bg: string; id?: string; children: React
   return (
     <section id={id} className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
       <div
-        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-20 md:py-24"
+        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-12 md:py-24"
         style={{ background: bg }}
       >
         {children}
@@ -41,7 +42,7 @@ function Hero() {
         className="relative overflow-hidden rounded-b-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px]"
         style={{ background: "linear-gradient(150deg, #FFFFFF 0%, #FBF5EC 46%, #F2E9D6 100%)" }}
       >
-      <div className="relative max-w-6xl mx-auto px-6 py-20 md:py-32 flex flex-col md:flex-row items-center gap-14">
+      <div className="relative max-w-6xl mx-auto px-6 pt-20 pb-12 md:py-32 flex flex-col md:flex-row items-center gap-10 md:gap-14">
         <div className="flex-1 text-center md:text-left">
           <div className="mb-7 flex justify-center md:justify-start">
             <Chip label="14-day free trial" cat="rust" selected icon={<Lu><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></Lu>} />
@@ -169,8 +170,53 @@ const SHOWCASE_GRADS = [
   "linear-gradient(80deg, #F6EFE1 0%, #F5EDDE 28%, #FFFFFF 100%)", // Dog Profile: peak -> white
 ];
 
+// A one-time "it moves" cue: when a horizontally scrollable row first comes into
+// view, nudge it a little and ease back, so it's clear the cards swipe. Skips
+// non-scrollable layouts (the desktop grid) and honours reduced-motion.
+function useSwipeNudge(ref: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let done = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (done || !entries.some((e) => e.isIntersecting)) return;
+        if (el.scrollWidth <= el.clientWidth + 8) return; // not scrollable (grid)
+        done = true;
+        io.disconnect();
+        const t1 = window.setTimeout(() => {
+          el.scrollTo({ left: 42, behavior: "smooth" });
+          const t2 = window.setTimeout(() => el.scrollTo({ left: 0, behavior: "smooth" }), 650);
+          el.dataset.nudgeT2 = String(t2);
+        }, 550);
+        el.dataset.nudgeT1 = String(t1);
+      },
+      { threshold: 0.55 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(Number(el.dataset.nudgeT1));
+      clearTimeout(Number(el.dataset.nudgeT2));
+    };
+  }, [ref]);
+}
+
+// Mobile-only cue that a row scrolls sideways (the desktop arrows make it
+// obvious there; on touch, nothing did). Hidden from md up.
+function SwipeHint({ className = "" }: { className?: string }) {
+  return (
+    <p className={`flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#B74217]/75 md:hidden ${className}`}>
+      Swipe to explore
+      <svg viewBox="0 0 24 24" className="h-4 w-4 animate-pulse" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </p>
+  );
+}
+
 function AppShowcase() {
   const scroller = useRef<HTMLDivElement>(null);
+  useSwipeNudge(scroller);
   const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
 
   // Fade the carousel edges only where there is more to scroll: no left fade at
@@ -203,7 +249,7 @@ function AppShowcase() {
   const mask = `linear-gradient(to right, ${maskStops.join(", ")})`;
 
   return (
-    <section className="pt-10 md:pt-12 pb-24 bg-white overflow-hidden">
+    <section className="pt-6 md:pt-12 pb-14 md:pb-24 bg-white overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="text-center md:text-left">
@@ -214,6 +260,7 @@ function AppShowcase() {
             <p className="text-lg text-[#585858] max-w-xl mx-auto md:mx-0">
               Built for dog owners. Designed to make every outing easier.
             </p>
+            <SwipeHint className="mt-4 justify-center md:hidden" />
           </div>
           <div className="hidden flex-shrink-0 gap-2 md:flex">
             <button type="button" aria-label="Scroll left" onClick={() => scrollBy(-1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]">
@@ -231,7 +278,7 @@ function AppShowcase() {
           between them are plain white; the edge colours match so the row still
           reads as one continuous gradient. */}
       <div className="mx-auto max-w-6xl">
-        <div ref={scroller} style={{ maskImage: mask, WebkitMaskImage: mask }} className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 py-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={scroller} style={{ maskImage: mask, WebkitMaskImage: mask }} className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 py-6 md:py-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {SCREENS.map((screen, i) => (
             <div
               key={screen.id}
@@ -254,15 +301,9 @@ function AppShowcase() {
 
 // ─── Mylo AI Section ──────────────────────────────────────────────────────────
 
-const MYLO_SHOTS = [
-  { image: "/media/mylo-1.png", caption: "Tell Mylo what you're after" },
-  { image: "/media/mylo-2.png", caption: "Mylo sniffs out the best matches" },
-  { image: "/media/mylo-3.png", caption: "Straight to a real, rated place" },
-];
-
 const MYLO_POINTS = [
   {
-    title: "Talk to it like a friend, not a search box",
+    title: "Talk to Mylo like a friend, not a search box",
     body: "No forms, no filter toggles. Say “a quiet pub where my Great Dane can stretch out with a water bowl” and Mylo just gets it.",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
@@ -271,7 +312,7 @@ const MYLO_POINTS = [
     ),
   },
   {
-    title: "It thinks like a dog owner",
+    title: "Mylo thinks like a dog owner",
     body: "Off-lead space to run, fresh water, room for big dogs, indoor seating when it rains, and calm corners for nervous, reactive, or senior pups.",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
@@ -289,7 +330,7 @@ const MYLO_POINTS = [
     ),
   },
   {
-    title: "It asks the right question, then gets out of your way",
+    title: "Mylo asks the right question, then gets out of your way",
     body: "If your request is broad, Mylo asks one quick clarifying question to narrow it down, then points you to specific places by name.",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
@@ -299,93 +340,33 @@ const MYLO_POINTS = [
   },
 ];
 
-const MYLO_PROMPTS = [
-  "Find a calm café where my anxious rescue can settle, with water and space away from the door.",
-  "Somewhere my spaniel can run off-lead near me.",
-  "A lively pub with a beer garden that's cool with dogs inside too.",
-  "Dog-friendly brunch, not too pricey.",
-];
-
-function MyloAvatar({ className = "" }: { className?: string }) {
-  return (
-    <div className={`rounded-full bg-[#B74217] flex items-center justify-center ${className}`}>
-      <img src="/barkfind-paw-logo.png" alt="" className="w-1/2 h-1/2 brightness-0 invert" />
-    </div>
-  );
-}
-
-function MyloCarousel() {
-  const [idx, setIdx] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setIdx((i) => (i + 1) % MYLO_SHOTS.length), 4500);
-    return () => clearInterval(t);
-  }, []);
-
-  return (
-    <div className="flex-shrink-0 flex flex-col items-center gap-5">
-      <div className="relative">
-        <div className="relative w-64 sm:w-72" style={{ aspectRatio: "1570 / 2932" }}>
-          {MYLO_SHOTS.map((shot, i) => (
-            <img
-              key={shot.image}
-              src={shot.image}
-              alt={shot.caption}
-              className="absolute inset-0 w-full h-full object-contain drop-shadow-2xl transition-opacity duration-700"
-              style={{ opacity: i === idx ? 1 : 0 }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Caption + dots */}
-      <div className="flex flex-col items-center gap-3 relative z-10">
-        <p className="text-sm font-semibold text-[#585858] min-h-[20px] text-center">
-          {MYLO_SHOTS[idx].caption}
-        </p>
-        <div className="flex gap-2">
-          {MYLO_SHOTS.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIdx(i)}
-              aria-label={`Show screenshot ${i + 1}`}
-              className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-[#B74217]" : "w-2 bg-[#B74217]/25"}`}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function Mylo() {
   return (
     <Banner id="mylo" bg="linear-gradient(150deg, #FFFFFF 0%, #FBF5EC 46%, #F2E9D6 100%)">
       <div className="relative max-w-6xl mx-auto px-6">
-        <div className="text-center mb-14">
-          <div className="mb-5 flex justify-center">
-            <Chip label="New · AI Assistant" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
-          </div>
-          <div className="flex items-center justify-center gap-3 mb-5">
-            <MyloAvatar className="w-12 h-12" />
-            <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a]">
-              Meet Mylo
-            </h2>
-          </div>
-          <p className="text-lg md:text-xl text-[#585858] max-w-2xl mx-auto leading-relaxed">
-            Mylo turns <span className="text-[#1a1a1a] font-semibold">“where can I take my dog?”</span> into a simple conversation, and answers it with real, dog-owner-rated places.
-          </p>
-        </div>
-
-        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
-          {/* Carousel */}
-          <div className="flex-1 flex justify-center w-full">
-            <MyloCarousel />
+        {/* Phone left (col 1, spans both rows); heading + subhead (col 2, row 1)
+            and bullet points (col 2, row 2) sit on the right. On mobile the grid
+            is one column and reads heading → phone → bullets in DOM order. */}
+        <div className="grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:items-start lg:gap-16">
+          {/* Heading */}
+          <div className="text-center lg:col-start-2 lg:row-start-1 lg:text-left">
+            <div className="mb-5 flex justify-center lg:justify-start">
+              <Chip label="New · AI Assistant" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
+            </div>
+            <h2 className="mb-4 font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a]">Meet Mylo</h2>
+            <p className="mx-auto max-w-xl text-lg text-[#585858] leading-relaxed lg:mx-0">
+              Mylo turns <span className="font-semibold text-[#1a1a1a]">“where can I take my dog?”</span> into a simple conversation, and answers it with real, dog-owner-rated places.
+            </p>
           </div>
 
-          {/* Copy */}
-          <div className="flex-1 w-full">
-            <div className="flex flex-col gap-5 mb-8">
+          {/* Interactive in-phone Ask Mylo demo */}
+          <div className="flex justify-center lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <MyloDemo />
+          </div>
+
+          {/* Bullet points */}
+          <div className="w-full lg:col-start-2 lg:row-start-2">
+            <div className="flex flex-col gap-5">
               {MYLO_POINTS.map((p) => (
                 <div key={p.title} className="flex gap-4">
                   <div className="w-10 h-10 rounded-full bg-[#B74217] shadow-sm flex items-center justify-center text-white flex-shrink-0">
@@ -397,19 +378,6 @@ function Mylo() {
                   </div>
                 </div>
               ))}
-            </div>
-
-            {/* Example prompts */}
-            <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-5 border border-[#B74217]/10">
-              <p className="text-xs font-bold text-[#585858] uppercase tracking-widest mb-3">Try saying things like…</p>
-              <div className="flex flex-col gap-2">
-                {MYLO_PROMPTS.map((prompt) => (
-                  <div key={prompt} className="flex items-start gap-2.5 bg-[#FAEFD1] rounded-xl px-3.5 py-2.5">
-                    <MyloAvatar className="w-5 h-5 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm text-[#1a1a1a] italic leading-snug">“{prompt}”</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>
@@ -444,8 +412,8 @@ const TRUST_CHIPS: TrustChip[] = [
 function TrustBar() {
   return (
     <div className="group bg-white py-7">
-      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
-        <div className="tb-marquee flex w-max gap-3.5">
+      <div className="tb-track overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
+        <div className="tb-marquee flex w-max gap-3.5 px-3">
           {[...TRUST_CHIPS, ...TRUST_CHIPS].map((chip, i) => (
             <span key={i} aria-hidden={i >= TRUST_CHIPS.length} className="flex-shrink-0">
               <Chip label={chip.label} cat={chip.cat} selected={chip.selected} icon={chip.icon} />
@@ -457,7 +425,12 @@ function TrustBar() {
         @keyframes tbMarquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
         .tb-marquee { animation: tbMarquee 38s linear infinite; }
         .group:hover .tb-marquee { animation-play-state: paused; }
-        @media (prefers-reduced-motion: reduce) { .tb-marquee { animation: none; } }
+        /* With Reduce Motion on, don't freeze the row clipped: let it be swiped. */
+        @media (prefers-reduced-motion: reduce) {
+          .tb-marquee { animation: none; }
+          .tb-track { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+          .tb-track::-webkit-scrollbar { display: none; }
+        }
       `}</style>
     </div>
   );
@@ -551,8 +524,10 @@ const FEATURES = [
 ];
 
 function Features() {
+  const scroller = useRef<HTMLDivElement>(null);
+  useSwipeNudge(scroller);
   return (
-    <section id="features" className="py-24 bg-white">
+    <section id="features" className="py-14 md:py-24 bg-white">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">Why BarkFind</p>
@@ -562,13 +537,16 @@ function Features() {
           <p className="text-lg text-[#585858] max-w-2xl mx-auto leading-relaxed">
             BarkFind gives you community-backed recommendations, not outdated listings that call a damp bench outside "dog-friendly".
           </p>
+          <SwipeHint className="mt-5 justify-center md:hidden" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Mobile: a left-to-right swipe row with peeking cards (so it doesn't
+            scroll for miles). From sm up it becomes the usual grid. */}
+        <div ref={scroller} className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div
               key={f.title}
-              className="group bg-white rounded-2xl p-7 flex flex-col gap-4 border border-stone-100 shadow-sm shadow-stone-100 hover:shadow-md hover:shadow-stone-200 hover:-translate-y-0.5 transition-all duration-200"
+              className="group flex w-[80%] flex-shrink-0 snap-start flex-col gap-4 rounded-2xl border border-stone-100 bg-white p-7 shadow-sm shadow-stone-100 transition-all duration-200 hover:shadow-md hover:shadow-stone-200 sm:w-auto sm:hover:-translate-y-0.5"
             >
               <div className="w-11 h-11 rounded-full bg-[#B74217] flex items-center justify-center text-white flex-shrink-0">
                 {f.icon}
@@ -835,7 +813,7 @@ function Pricing() {
   const segBase = "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors";
 
   return (
-    <section id="pricing" className="py-24 bg-white">
+    <section id="pricing" className="py-14 md:py-24 bg-white">
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-12 text-center">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[#B74217]">Pricing</p>
@@ -1028,7 +1006,7 @@ function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="py-24 bg-white">
+    <section id="faq" className="py-14 md:py-24 bg-white">
       <div className="max-w-3xl mx-auto px-6">
         <div className="text-center mb-16">
           <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">FAQ</p>
@@ -1076,19 +1054,38 @@ function DownloadCTA() {
   return (
     <section id="download" className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
       <div
-        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-24 md:py-28"
+        className="relative flex flex-col justify-center overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-16 md:py-28"
         style={{ background: "linear-gradient(135deg, #B74217 0%, #9a3512 100%)" }}
       >
         {/* Decorative circles */}
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)" }} />
         <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #F5F1E9 0%, transparent 70%)" }} />
 
-        <div className="relative max-w-2xl mx-auto px-6 text-center">
+        <div className="relative mx-auto max-w-3xl px-6 text-center">
           <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-5">Get BarkFind</h2>
-          <p className="text-white/85 text-lg mb-9 leading-relaxed">
+          <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-white/85">
             The map that knows your dog. Find places that genuinely suit them, not just places that tolerate dogs.
           </p>
-          <StoreButtons className="flex flex-col sm:flex-row items-center justify-center gap-4" />
+
+          {/* On a phone, tap a badge. On a computer, scan the QR. Laid out side by
+              side on desktop so it doesn't read as one tall stack. */}
+          <div className="flex flex-col items-center justify-center gap-7 md:flex-row md:gap-9">
+            {/* QR, desktop only */}
+            <div className="hidden flex-col items-center gap-2.5 md:flex">
+              <div className="rounded-2xl bg-white p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.2)]">
+                <img src="/qr-get.svg" alt="QR code to download BarkFind" width={116} height={116} className="block h-[116px] w-[116px]" />
+              </div>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/75">Scan to download</p>
+            </div>
+            {/* OR divider, desktop only */}
+            <div className="hidden flex-col items-center gap-2 text-white/55 md:flex">
+              <span className="h-10 w-px bg-white/25" />
+              <span className="text-[11px] font-bold tracking-widest">OR</span>
+              <span className="h-10 w-px bg-white/25" />
+            </div>
+            {/* Store badges: stacked beside the QR on desktop, a row on phones */}
+            <StoreButtons size="h-[54px] w-auto" className="flex flex-col items-center gap-3.5 sm:flex-row md:flex-col md:items-stretch" />
+          </div>
         </div>
       </div>
     </section>
