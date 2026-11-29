@@ -193,14 +193,20 @@ export default function MyloDemo() {
 
   return (
     <div ref={rootRef} className="flex flex-col items-center gap-4">
-      {/* Phone */}
+      {/* Phone: light titanium iPhone frame, matching the app mockups elsewhere
+          on the site (the "iPhone 16 Light" exports). */}
       <div
-        className="relative w-[320px] max-w-full flex-shrink-0 rounded-[58px] p-[9px]"
+        className="relative w-[320px] max-w-full flex-shrink-0 rounded-[58px] p-[10px]"
         style={{
-          background: "linear-gradient(145deg,#f3f0ea 0%,#dbd4c8 24%,#f1ede5 48%,#d2cbbd 72%,#e9e3d9 100%)",
-          boxShadow: "0 0 0 .5px rgba(255,255,255,.75) inset, 0 44px 70px -34px rgba(40,24,8,.40), 0 14px 28px -18px rgba(40,24,8,.26)",
+          background: "linear-gradient(145deg,#eceae4 0%,#cdc7bb 23%,#f1eee7 48%,#c7c1b4 73%,#e5dfd4 100%)",
+          boxShadow: "0 0 0 .5px rgba(255,255,255,.8) inset, 0 0 0 1px rgba(40,24,8,.06), 0 44px 70px -34px rgba(40,24,8,.42), 0 14px 28px -18px rgba(40,24,8,.26)",
         }}
       >
+        {/* titanium side buttons */}
+        <span className="absolute -left-[2px] top-[118px] h-[26px] w-[3px] rounded-l-sm bg-gradient-to-r from-[#d4cdbf] to-[#efe9df]" />
+        <span className="absolute -left-[2px] top-[164px] h-[46px] w-[3px] rounded-l-sm bg-gradient-to-r from-[#d4cdbf] to-[#efe9df]" />
+        <span className="absolute -left-[2px] top-[224px] h-[46px] w-[3px] rounded-l-sm bg-gradient-to-r from-[#d4cdbf] to-[#efe9df]" />
+        <span className="absolute -right-[2px] top-[152px] h-[68px] w-[3px] rounded-r-sm bg-gradient-to-l from-[#d4cdbf] to-[#efe9df]" />
         <div className="rounded-[50px] bg-[#0b0b0d] p-[3px]">
           <div className="relative h-[620px] overflow-hidden rounded-[47px] bg-white font-sans text-[#212121]">
             {/* Dynamic island */}
