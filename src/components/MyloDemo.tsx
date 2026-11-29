@@ -276,7 +276,7 @@ export default function MyloDemo() {
                       </div>
 
                       {demo.influence && (
-                        <div className="ml-[46px] overflow-hidden rounded-[14px] border border-[#4FA4A1]/25 bg-white">
+                        <div className="overflow-hidden rounded-[14px] border border-[#4FA4A1]/25 bg-white">
                           <button type="button" aria-expanded={influenceOpen === i} onClick={() => setInfluenceOpen((v) => (v === i ? null : i))} className="flex w-full items-center justify-between gap-2 bg-[#4FA4A1]/[0.08] px-2.5 py-2 text-left text-[11.5px] font-bold">
                             <span className="flex min-w-0 items-center gap-2"><span className="grid h-5 w-5 flex-shrink-0 place-items-center rounded-full bg-[#4FA4A1] text-white"><Ic d="M10 5 8 3 5 5l-.9 4.3M14 5l2-2 3 2 .9 4.3M4.1 9.3 4 14l2 2v4h3v-3h6v3h3v-5l2-1-.1-4.7" size={12} /></span>Why this pick?</span>
                             <span className={`text-[#4FA4A1] transition-transform ${influenceOpen === i ? "rotate-90" : ""}`}><Ic d="m9 18 6-6-6-6" size={15} /></span>
@@ -285,31 +285,34 @@ export default function MyloDemo() {
                         </div>
                       )}
 
-                      {/* result card */}
-                      <div className="ml-[46px] flex gap-2.5 rounded-xl bg-white p-2.5 shadow-[0_10px_25px_rgba(55,55,55,0.20)]">
-                        <div className="relative h-[74px] w-[84px] flex-shrink-0 overflow-hidden rounded-lg">
+                      {/* result card: full width (like the app), one-line name,
+                          distance only, so nothing wraps awkwardly. */}
+                      <div className="flex gap-2.5 rounded-2xl bg-white p-2.5 shadow-[0_10px_25px_rgba(55,55,55,0.18)]">
+                        <div className="relative h-[72px] w-[72px] flex-shrink-0 overflow-hidden rounded-xl">
                           <PlacePhoto kind={p.kind} />
                           <span className="absolute bottom-1 left-1 rounded bg-[#2F2F2F] px-1 py-px text-[7.5px] uppercase tracking-wide text-white">Stock</span>
                         </div>
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
-                          <h3 className="text-[15px] font-extrabold leading-tight text-[#212121]">{p.name}</h3>
+                          <div className="flex items-start gap-1.5">
+                            <h3 className="min-w-0 flex-1 truncate text-[15px] font-extrabold leading-tight text-[#212121]">{p.name}</h3>
+                            <button type="button" aria-label="Save" aria-pressed={isSaved} onClick={() => setSaved((s) => { const n = new Set(s); n.has(p.name) ? n.delete(p.name) : n.add(p.name); return n; })} className={`-mt-0.5 grid h-[28px] w-[28px] flex-shrink-0 place-items-center rounded-full bg-[#EEE] ${isSaved ? "text-[#B74217]" : "text-[#595959]"}`}>
+                              <Ic d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" size={14} fill={isSaved ? "currentColor" : "none"} />
+                            </button>
+                          </div>
                           <div className="flex items-center gap-2 text-[13px] text-[#585858]">
                             {p.bf != null ? (
                               <span className="flex items-center gap-1.5"><span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#EEE]"><PawGlyph size={14} color="#B74217" /></span>{p.bf.toFixed(1)}</span>
                             ) : (
                               <span className="rounded-full bg-[#E7F1F0] px-2 py-0.5 text-[11px] font-bold text-[#2F6F6C]">Secure field</span>
                             )}
-                            <span className="h-[19px] w-px bg-[#CBCBCB]" />
+                            <span className="h-[18px] w-px bg-[#CBCBCB]" />
                             <span className="flex items-center gap-1.5"><span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#EEE]"><GoogleG /></span>{p.google.toFixed(1)}</span>
+                            <span className="ml-auto flex items-center gap-1 whitespace-nowrap text-[12px] text-[#595959]"><Ic d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0ZM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" size={12} />{p.dist}</span>
                           </div>
-                          <div className="flex items-center gap-1 text-[12px] text-[#595959]"><Ic d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0ZM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" size={13} />{p.dist} · {p.area}</div>
                           <div className="flex gap-1.5 overflow-hidden">
                             {p.amenities.map((a) => <span key={a} className="flex-shrink-0 whitespace-nowrap rounded-full bg-[#EEE] px-2 py-1 text-[11px] font-medium text-[#595959]">{a}</span>)}
                           </div>
                         </div>
-                        <button type="button" aria-label="Save" aria-pressed={isSaved} onClick={() => setSaved((s) => { const n = new Set(s); n.has(p.name) ? n.delete(p.name) : n.add(p.name); return n; })} className={`grid h-[30px] w-[30px] flex-shrink-0 place-items-center self-start rounded-full bg-[#EEE] ${isSaved ? "text-[#B74217]" : "text-[#595959]"}`}>
-                          <Ic d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" size={15} fill={isSaved ? "currentColor" : "none"} />
-                        </button>
                       </div>
                     </div>
                   );
