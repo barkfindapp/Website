@@ -303,7 +303,7 @@ function AppShowcase() {
 
 const MYLO_POINTS = [
   {
-    title: "Talk to it like a friend, not a search box",
+    title: "Talk to Mylo like a friend, not a search box",
     body: "No forms, no filter toggles. Say “a quiet pub where my Great Dane can stretch out with a water bowl” and Mylo just gets it.",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
@@ -312,7 +312,7 @@ const MYLO_POINTS = [
     ),
   },
   {
-    title: "It thinks like a dog owner",
+    title: "Mylo thinks like a dog owner",
     body: "Off-lead space to run, fresh water, room for big dogs, indoor seating when it rains, and calm corners for nervous, reactive, or senior pups.",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
@@ -330,7 +330,7 @@ const MYLO_POINTS = [
     ),
   },
   {
-    title: "It asks the right question, then gets out of your way",
+    title: "Mylo asks the right question, then gets out of your way",
     body: "If your request is broad, Mylo asks one quick clarifying question to narrow it down, then points you to specific places by name.",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
