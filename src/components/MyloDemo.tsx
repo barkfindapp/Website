@@ -207,11 +207,14 @@ export default function MyloDemo() {
         if (entries.some((e) => e.isIntersecting)) {
           setStarted(true);
           io.disconnect();
-          const t = window.setTimeout(() => ask(0), reduced ? 0 : 600);
+          // Only once the phone is well in view, and after a pause so the intro
+          // is read first, does the first search play. Otherwise it's been and
+          // gone before you arrive at it.
+          const t = window.setTimeout(() => ask(0), reduced ? 0 : 1600);
           timers.current.push(t);
         }
       },
-      { threshold: 0.4 }
+      { threshold: 0.66 }
     );
     io.observe(node);
     return () => io.disconnect();
