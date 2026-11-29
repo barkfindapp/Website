@@ -649,9 +649,10 @@ export default function CreatorsPage() {
       </Section>
 
       {/* Who you are working with: the shared rust StoryBand (from the beta "Meet
-          Mylo" band), full-bleed so it spans the viewport inside PageShell's column.
-          mt-14 gives the same top gap the terms band has. */}
-      <div className="mt-14 relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen">
+          Mylo" band). Break out of the narrow prose column, then inset it as a
+          rounded banner module so it matches the rest of the site. */}
+      <div className="mt-14 relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen px-3 sm:px-5 lg:px-8">
+        <div className="mx-auto max-w-[1760px] overflow-hidden rounded-[32px] ring-1 ring-black/[0.07]">
         <StoryBand
           label="Who you are working with"
           paragraphs={[
@@ -664,6 +665,7 @@ export default function CreatorsPage() {
             { alt: "Mylo the Vizsla out on the beach", src: "/media/creator-mylo.jpg", placeholderLabel: "Photo of Mylo out and about" },
           ]}
         />
+        </div>
       </div>
 
       <div id="questions" className="scroll-mt-24">
@@ -679,9 +681,11 @@ export default function CreatorsPage() {
         </p>
       </Section>
 
-      {/* Full-bleed cream band matching the PageShell hero; content stays in the
-          standard max-w-3xl column. The break-out escapes PageShell's content column. */}
-      <section className="mt-14 -mb-14 bg-[#FAEFD1] relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen">
+      {/* Terms + join: break out of the narrow prose column and inset as a
+          rounded cream banner module, matching the site's other banners. The
+          prose inside stays in the readable max-w-3xl column. */}
+      <div className="mt-14 relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen px-3 sm:px-5 lg:px-8">
+        <div className="mx-auto max-w-[1760px] overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] bg-[#FAEFD1]">
         <div className="max-w-3xl mx-auto px-6 py-14 text-[#444] leading-relaxed">
           <p className="text-sm font-bold uppercase tracking-widest text-[#B74217] mb-2">Terms</p>
           <h2 className="font-serif text-2xl md:text-3xl text-[#1a1a1a] mb-4">The terms</h2>
@@ -757,7 +761,8 @@ export default function CreatorsPage() {
           <h2 className="font-serif text-2xl md:text-3xl text-[#1a1a1a] mt-14 mb-4">Join the programme</h2>
           <CreatorApplyForm />
         </div>
-      </section>
+        </div>
+      </div>
     </PageShell>
   );
 }

@@ -140,7 +140,7 @@ export default function Business() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-2">
           {BENEFITS.map((b) => (
             <div key={b.title} className="rounded-2xl bg-white border border-stone-100 shadow-sm shadow-stone-100 p-6 flex flex-col gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#FAEFD1] flex items-center justify-center text-[#B74217]">{b.icon}</div>
+              <div className="w-11 h-11 rounded-full bg-[#B74217] flex items-center justify-center text-white flex-shrink-0">{b.icon}</div>
               <h3 className="font-bold text-[#1a1a1a] text-base">{b.title}</h3>
               <p className="text-sm text-[#585858] leading-relaxed">{b.body}</p>
             </div>
