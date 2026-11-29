@@ -210,7 +210,7 @@ export default function MyloDemo() {
           // Only once the phone is well in view, and after a pause so the intro
           // is read first, does the first search play. Otherwise it's been and
           // gone before you arrive at it.
-          const t = window.setTimeout(() => ask(0), reduced ? 0 : 1600);
+          const t = window.setTimeout(() => ask(0), reduced ? 0 : 2000);
           timers.current.push(t);
         }
       },
