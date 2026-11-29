@@ -170,6 +170,17 @@ const SHOWCASE_GRADS = [
   "linear-gradient(80deg, #F6EFE1 0%, #F5EDDE 28%, #FFFFFF 100%)", // Dog Profile: peak -> white
 ];
 
+// Mobile-only cue that a row scrolls sideways (the desktop arrows make it
+// obvious there; on touch, nothing did). Hidden from md up.
+function SwipeHint({ className = "" }: { className?: string }) {
+  return (
+    <p className={`flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#B74217]/75 md:hidden ${className}`}>
+      Swipe to explore
+      <svg viewBox="0 0 24 24" className="h-4 w-4 animate-pulse" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </p>
+  );
+}
+
 function AppShowcase() {
   const scroller = useRef<HTMLDivElement>(null);
   const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
@@ -215,6 +226,7 @@ function AppShowcase() {
             <p className="text-lg text-[#585858] max-w-xl mx-auto md:mx-0">
               Built for dog owners. Designed to make every outing easier.
             </p>
+            <SwipeHint className="mt-4 justify-center md:hidden" />
           </div>
           <div className="hidden flex-shrink-0 gap-2 md:flex">
             <button type="button" aria-label="Scroll left" onClick={() => scrollBy(-1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]">
@@ -306,29 +318,31 @@ function Mylo() {
   return (
     <Banner id="mylo" bg="linear-gradient(150deg, #FFFFFF 0%, #FBF5EC 46%, #F2E9D6 100%)">
       <div className="relative max-w-6xl mx-auto px-6">
-        <div className="text-center mb-14">
-          <div className="mb-5 flex justify-center">
-            <Chip label="New · AI Assistant" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
+        {/* Phone left (col 1, spans both rows); heading + subhead (col 2, row 1)
+            and bullet points (col 2, row 2) sit on the right. On mobile the grid
+            is one column and reads heading → phone → bullets in DOM order. */}
+        <div className="grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:items-start lg:gap-16">
+          {/* Heading */}
+          <div className="text-center lg:col-start-2 lg:row-start-1 lg:text-left">
+            <div className="mb-5 flex justify-center lg:justify-start">
+              <Chip label="New · AI Assistant" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
+            </div>
+            <div className="mb-4 flex items-center justify-center gap-3 lg:justify-start">
+              <MyloAvatar className="w-11 h-11" />
+              <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a]">Meet Mylo</h2>
+            </div>
+            <p className="mx-auto max-w-xl text-lg text-[#585858] leading-relaxed lg:mx-0">
+              Mylo turns <span className="font-semibold text-[#1a1a1a]">“where can I take my dog?”</span> into a simple conversation, and answers it with real, dog-owner-rated places.
+            </p>
           </div>
-          <div className="flex items-center justify-center gap-3 mb-5">
-            <MyloAvatar className="w-12 h-12" />
-            <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a]">
-              Meet Mylo
-            </h2>
-          </div>
-          <p className="text-lg md:text-xl text-[#585858] max-w-2xl mx-auto leading-relaxed">
-            Mylo turns <span className="text-[#1a1a1a] font-semibold">“where can I take my dog?”</span> into a simple conversation, and answers it with real, dog-owner-rated places.
-          </p>
-        </div>
 
-        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
           {/* Interactive in-phone Ask Mylo demo */}
-          <div className="flex-1 flex justify-center w-full">
+          <div className="flex justify-center lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center">
             <MyloDemo />
           </div>
 
-          {/* Copy */}
-          <div className="flex-1 w-full">
+          {/* Bullet points */}
+          <div className="w-full lg:col-start-2 lg:row-start-2">
             <div className="flex flex-col gap-5">
               {MYLO_POINTS.map((p) => (
                 <div key={p.title} className="flex gap-4">
@@ -493,13 +507,16 @@ function Features() {
           <p className="text-lg text-[#585858] max-w-2xl mx-auto leading-relaxed">
             BarkFind gives you community-backed recommendations, not outdated listings that call a damp bench outside "dog-friendly".
           </p>
+          <SwipeHint className="mt-5 justify-center md:hidden" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Mobile: a left-to-right swipe row with peeking cards (so it doesn't
+            scroll for miles). From sm up it becomes the usual grid. */}
+        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div
               key={f.title}
-              className="group bg-white rounded-2xl p-7 flex flex-col gap-4 border border-stone-100 shadow-sm shadow-stone-100 hover:shadow-md hover:shadow-stone-200 hover:-translate-y-0.5 transition-all duration-200"
+              className="group flex w-[80%] flex-shrink-0 snap-start flex-col gap-4 rounded-2xl border border-stone-100 bg-white p-7 shadow-sm shadow-stone-100 transition-all duration-200 hover:shadow-md hover:shadow-stone-200 sm:w-auto sm:hover:-translate-y-0.5"
             >
               <div className="w-11 h-11 rounded-full bg-[#B74217] flex items-center justify-center text-white flex-shrink-0">
                 {f.icon}

@@ -196,10 +196,10 @@ export default function MyloDemo() {
       {/* Phone: light titanium iPhone frame, matching the app mockups elsewhere
           on the site (the "iPhone 16 Light" exports). */}
       <div
-        className="relative w-[320px] max-w-full flex-shrink-0 rounded-[58px] p-[10px]"
+        className="relative w-[344px] max-w-full flex-shrink-0 rounded-[60px] p-[11px]"
         style={{
-          background: "linear-gradient(145deg,#eceae4 0%,#cdc7bb 23%,#f1eee7 48%,#c7c1b4 73%,#e5dfd4 100%)",
-          boxShadow: "0 0 0 .5px rgba(255,255,255,.8) inset, 0 0 0 1px rgba(40,24,8,.06), 0 44px 70px -34px rgba(40,24,8,.42), 0 14px 28px -18px rgba(40,24,8,.26)",
+          background: "linear-gradient(135deg,#f4f2ec 0%,#d8d2c6 22%,#f6f3ec 47%,#cfc9bc 70%,#ebe5db 100%)",
+          boxShadow: "0 0 0 1px rgba(255,255,255,.9) inset, 0 0 0 1px rgba(40,24,8,.08), 0 50px 80px -34px rgba(40,24,8,.45), 0 16px 32px -18px rgba(40,24,8,.28)",
         }}
       >
         {/* titanium side buttons */}
@@ -208,7 +208,7 @@ export default function MyloDemo() {
         <span className="absolute -left-[2px] top-[224px] h-[46px] w-[3px] rounded-l-sm bg-gradient-to-r from-[#d4cdbf] to-[#efe9df]" />
         <span className="absolute -right-[2px] top-[152px] h-[68px] w-[3px] rounded-r-sm bg-gradient-to-l from-[#d4cdbf] to-[#efe9df]" />
         <div className="rounded-[50px] bg-[#0b0b0d] p-[3px]">
-          <div className="relative h-[620px] overflow-hidden rounded-[47px] bg-white font-sans text-[#212121]">
+          <div className="relative h-[664px] overflow-hidden rounded-[49px] bg-white font-sans text-[#212121]">
             {/* Dynamic island */}
             <div className="absolute left-1/2 top-[11px] z-10 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black" />
             {/* status bar */}
@@ -236,7 +236,7 @@ export default function MyloDemo() {
             </div>
 
             {/* thread */}
-            <div ref={scrollerRef} className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ height: "calc(620px - 44px - 54px - 29px - 62px)" }}>
+            <div ref={scrollerRef} className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ height: "calc(664px - 44px - 54px - 29px - 62px)" }}>
               <div className="flex flex-col gap-3" role="log" aria-live="polite">
                 {msgs.map((m, i) => {
                   if (m.role === "mylo-intro") {
