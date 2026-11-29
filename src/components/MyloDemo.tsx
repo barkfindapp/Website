@@ -15,8 +15,7 @@ import { useDownloadHref } from "../lib/platform";
 
 type Place = {
   name: string;
-  kind: "cafe" | "pub" | "field" | "brunch";
-  area: string;
+  img: string; // the venue's own website photo (image_source = "website")
   bf?: number; // BarkFind paw rating, omitted where the real row has none
   google: number;
   dist: string; // illustrative, like any "near me" result
@@ -27,28 +26,33 @@ type Demo = { q: string; a: string; influence?: string; place: Place };
 
 const DEMOS: Demo[] = [
   {
-    q: "A cafe where a big dog can settle inside",
-    a: "Stones Cafe in Weston is a good shout. It has an indoor dog zone away from the counter, so a bigger dog can settle inside, with water bowls and treats kept behind the bar.",
-    influence:
-      "You wanted a larger dog settling indoors, so I leaned to places with a proper indoor dog area, not just 'dogs allowed'.",
-    place: { name: "Stones Cafe", kind: "cafe", area: "Weston-super-Mare", bf: 4.1, google: 4.4, dist: "0.5 mi", amenities: ["Indoor dog zone", "Water bowls", "Treats"] },
-  },
-  {
     q: "A dog-friendly pub for Sunday lunch",
     a: "The Windmill Inn at Portishead is set up for it: dogs welcome throughout, water bowls out and treats at the bar. Worth booking a table for a Sunday.",
-    place: { name: "The Windmill Inn, Portishead", kind: "pub", area: "Portishead", bf: 4.5, google: 4.2, dist: "0.8 mi", amenities: ["Dogs throughout", "Water bowls", "Treats"] },
+    place: {
+      name: "The Windmill Inn, Portishead",
+      img: "https://www.thewindmillinn.org/-/media/sites/pubs-and-hotels/w/the-windmill-portishead-_-p179/images/2022-site-migration/heroes/hero-mobile.jpg",
+      bf: 4.5, google: 4.2, dist: "0.8 mi", amenities: ["Dogs throughout", "Water bowls", "Treats"],
+    },
   },
   {
     q: "A secure field for my reactive dog",
     a: "For a reactive dog, a secure field takes the pressure off. Nailsea & Backwell is fully fenced with an off-lead area, so you get it to yourselves and nothing appears round a corner.",
     influence:
       "Because you said reactive, I skipped the busy parks and went to a private, fully fenced field where no other dog can turn up.",
-    place: { name: "Nailsea & Backwell Secure Dog Field", kind: "field", area: "Nailsea", google: 4.8, dist: "1.4 mi", amenities: ["Fully fenced", "Off-lead"] },
+    place: {
+      name: "Nailsea & Backwell Secure Dog Field",
+      img: "https://static.wixstatic.com/media/785019_856eee88f0f24024ab685122d47f631f~mv2.png/v1/fit/w_360,h_360,al_c/785019_856eee88f0f24024ab685122d47f631f~mv2.png",
+      google: 4.8, dist: "1.4 mi", amenities: ["Fully fenced", "Off-lead"],
+    },
   },
   {
     q: "Dog-friendly brunch, nothing fussy",
     a: "The Boathouse at Uphill does a proper dog-friendly brunch, there's a dog menu and puppuccinos, plus water bowls and treats. Relaxed rather than fussy.",
-    place: { name: "The Boathouse Uphill", kind: "brunch", area: "Weston-super-Mare", bf: 4.4, google: 4.5, dist: "0.6 mi", amenities: ["Dog menu", "Puppuccinos", "Water bowls"] },
+    place: {
+      name: "The Boathouse Uphill",
+      img: "https://static.wixstatic.com/media/c9a67c_41075a480803456c9f6f2e40902f1d16~mv2.jpg/v1/fit/w_360,h_360,al_c/c9a67c_41075a480803456c9f6f2e40902f1d16~mv2.jpg",
+      bf: 4.4, google: 4.5, dist: "0.6 mi", amenities: ["Dog menu", "Puppuccinos", "Water bowls"],
+    },
   },
 ];
 
@@ -76,24 +80,26 @@ const GoogleG = ({ size = 13 }: { size?: number }) => (
   </svg>
 );
 
-// Muted brand-tone placeholder "photo" per category (no stock imagery claims).
-const PHOTO: Record<Place["kind"], [string, string]> = {
-  cafe: ["#b79a72", "#8a6f4e"],
-  pub: ["#8a9a7d", "#5f6e52"],
-  field: ["#86a081", "#5d7a58"],
-  brunch: ["#c2a06f", "#8a6f4e"],
-};
-function PlacePhoto({ kind }: { kind: Place["kind"] }) {
-  const [a, b] = PHOTO[kind];
-  const id = `mg-${kind}`;
+// The venue's own website photo, hotlinked with no referrer (same as the venue
+// pages). If it fails to load, fall back to a branded cream tile with the name.
+function PlacePhoto({ place }: { place: Place }) {
+  const [failed, setFailed] = useState(false);
+  if (!place.img || failed) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-[#F5F1E9] px-1.5 text-center">
+        <span className="line-clamp-3 font-serif text-[11px] leading-tight text-[#1a1a1a]">{place.name}</span>
+      </div>
+    );
+  }
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className="h-full w-full" style={{ filter: "grayscale(1) contrast(.95) brightness(.97)" }} aria-hidden="true">
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient></defs>
-      <rect width="100" height="100" fill={`url(#${id})`} />
-      <circle cx="74" cy="26" r="13" fill="#fff" opacity=".22" />
-      <path d="M0 78 28 54 50 70 74 46 100 66 100 100 0 100Z" fill="#000" opacity=".16" />
-      <path d="M0 88 32 70 56 82 100 58 100 100 0 100Z" fill="#000" opacity=".12" />
-    </svg>
+    <img
+      src={place.img}
+      alt={place.name}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover"
+    />
   );
 }
 
@@ -289,9 +295,8 @@ export default function MyloDemo() {
                       {/* result card: full width (like the app), one-line name,
                           distance only, so nothing wraps awkwardly. */}
                       <div className="flex gap-2.5 rounded-2xl bg-white p-2.5 shadow-[0_10px_25px_rgba(55,55,55,0.18)]">
-                        <div className="relative h-[72px] w-[72px] flex-shrink-0 overflow-hidden rounded-xl">
-                          <PlacePhoto kind={p.kind} />
-                          <span className="absolute bottom-1 left-1 rounded bg-[#2F2F2F] px-1 py-px text-[7.5px] uppercase tracking-wide text-white">Stock</span>
+                        <div className="relative h-[72px] w-[72px] flex-shrink-0 overflow-hidden rounded-xl bg-[#F5F1E9]">
+                          <PlacePhoto place={p} />
                         </div>
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <div className="flex items-start gap-1.5">
@@ -301,12 +306,12 @@ export default function MyloDemo() {
                             </button>
                           </div>
                           <div className="flex items-center gap-2 text-[13px] text-[#585858]">
-                            {p.bf != null ? (
-                              <span className="flex items-center gap-1.5"><span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#EEE]"><PawGlyph size={14} color="#B74217" /></span>{p.bf.toFixed(1)}</span>
-                            ) : (
-                              <span className="rounded-full bg-[#E7F1F0] px-2 py-0.5 text-[11px] font-bold text-[#2F6F6C]">Secure field</span>
+                            {p.bf != null && (
+                              <>
+                                <span className="flex items-center gap-1.5"><span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#EEE]"><PawGlyph size={14} color="#B74217" /></span>{p.bf.toFixed(1)}</span>
+                                <span className="h-[18px] w-px bg-[#CBCBCB]" />
+                              </>
                             )}
-                            <span className="h-[18px] w-px bg-[#CBCBCB]" />
                             <span className="flex items-center gap-1.5"><span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#EEE]"><GoogleG /></span>{p.google.toFixed(1)}</span>
                             <span className="ml-auto flex items-center gap-1 whitespace-nowrap text-[12px] text-[#595959]"><Ic d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0ZM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" size={12} />{p.dist}</span>
                           </div>
