@@ -142,6 +142,12 @@ function band(d: number) {
   return d <= 25 ? 0 : d <= 50 ? 1 : d <= 100 ? 2 : 3;
 }
 
+// Places you take a dog out to, matching the guides' definition. Services (vet,
+// groomer, pet shop) are dog-friendly but not a taster destination, so they are
+// left out here. Ranking by rating alone clusters on one type (near Winterbourne,
+// secure fields), so the carousel is interleaved across these instead.
+const DEST = ["pub", "cafe", "park", "beach", "restaurant", "bar"];
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Server-rendered HTML for /place/:slug (rewritten here as ?page=<slug>).
   const page = String(req.query.page ?? "").trim();
@@ -167,16 +173,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ place });
   }
 
-  // Otherwise the "near you" carousel.
+  // Otherwise the "near you" carousel. A visitor can set their own location
+  // (lat/lng/city query params, from "use my location" or a typed town/postcode)
+  // for a better result; otherwise fall back to Vercel's approximate IP geo.
+  const qLat = Number(req.query.lat);
+  const qLng = Number(req.query.lng);
+  const qCity = typeof req.query.city === "string" ? req.query.city.slice(0, 80) : "";
+  const manual = Number.isFinite(qLat) && Number.isFinite(qLng) && Math.abs(qLat) <= 90 && Math.abs(qLng) <= 180;
+
   const h = req.headers;
   const latH = Number(h["x-vercel-ip-latitude"]);
   const lngH = Number(h["x-vercel-ip-longitude"]);
   const rawCity = h["x-vercel-ip-city"];
   const cityH = typeof rawCity === "string" ? safeDecode(rawCity) : "";
   const hasGeo = Number.isFinite(latH) && Number.isFinite(lngH);
-  const lat = hasGeo ? latH : DEFAULT.lat;
-  const lng = hasGeo ? lngH : DEFAULT.lng;
-  const city = cityH || (hasGeo ? "you" : DEFAULT.city);
+  const lat = manual ? qLat : hasGeo ? latH : DEFAULT.lat;
+  const lng = manual ? qLng : hasGeo ? lngH : DEFAULT.lng;
+  const city = manual ? qCity || "you" : cityH || (hasGeo ? "you" : DEFAULT.city);
 
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     return res.status(200).json({ city, places: [] });
@@ -193,10 +206,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { data, error } = await supabase
       .from("locations")
       .select(
-        "id,name,address,latitude,longitude,dog_policy,image_url,image_credit,image_credit_url,barkfind_rating,google_rating,review_count"
+        "id,name,category,address,latitude,longitude,dog_policy,image_url,image_credit,image_credit_url,barkfind_rating,google_rating,review_count"
       )
       .eq("flagged", false)
       .in("dog_policy", ["welcome", "restricted"])
+      .in("category", DEST)
       .not("image_url", "is", null)
       .gte("latitude", lat - 2.5)
       .lte("latitude", lat + 2.5)
@@ -223,18 +237,39 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Merge each ranked venue with its full card record (slug, category, street,
     // amenities, reactive, photo) so the carousel shows the same card as the
-    // guides and links to /place/:slug.
+    // guides and links to /place/:slug. Then interleave by category: group the
+    // ranked venues per category, keeping rank order, and take one category at a
+    // time in rounds. So the carousel leads with a pub, a park, a cafe and so on
+    // (at most two of any one type across twelve) instead of a run of the same.
     const byId = index().byId;
     const seen = new Set<string>();
-    const out: Record<string, unknown>[] = [];
+    const queues = new Map<string, Record<string, unknown>[]>();
+    const catOrder: string[] = [];
     for (const x of scored) {
       const rec = byId.get(String(x.r.id));
       if (!rec) continue;
       const key = String(rec.name ?? "").toLowerCase().trim();
       if (!key || seen.has(key)) continue;
+      const cat = String(rec.category ?? "");
+      if (!DEST.includes(cat)) continue;
       seen.add(key);
-      out.push({ ...rec, distanceKm: Math.round(x.dist * 10) / 10 });
-      if (out.length >= 12) break;
+      if (!queues.has(cat)) {
+        queues.set(cat, []);
+        catOrder.push(cat);
+      }
+      queues.get(cat)!.push({ ...rec, distanceKm: Math.round(x.dist * 10) / 10 });
+    }
+    const out: Record<string, unknown>[] = [];
+    for (let progressed = true; progressed && out.length < 12; ) {
+      progressed = false;
+      for (const cat of catOrder) {
+        const q = queues.get(cat);
+        if (q && q.length) {
+          out.push(q.shift()!);
+          progressed = true;
+          if (out.length >= 12) break;
+        }
+      }
     }
 
     // Per-visitor (geo) result: keep it out of shared caches, let the browser

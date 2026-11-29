@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useVenuePhotoFit } from "../lib/venuePhoto";
+import { geocodeUK, suggestUK, type GeoPoint, type Suggestion } from "../lib/geocode";
+
+const SAVED_LOC = "bf_nearby_loc";
 
 // "Dog-friendly places near you": a location-aware taster on the homepage, fed by
 // /api/places (Vercel geo, no prompt). Cards rank by rating server-side, but no
@@ -101,39 +104,163 @@ function SkeletonCard() {
 
 export default function NearbyPlaces() {
   const [data, setData] = useState<Payload | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "empty">("loading");
+  const [phase, setPhase] = useState<"loading" | "ready" | "empty">("loading");
+  const [loc, setLoc] = useState<GeoPoint | null>(null);
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [sugs, setSugs] = useState<Suggestion[]>([]);
+  const [highlight, setHighlight] = useState(-1);
   const scroller = useRef<HTMLDivElement>(null);
+  const debounce = useRef<ReturnType<typeof setTimeout>>();
+  const reqSeq = useRef(0);
 
-  useEffect(() => {
-    let live = true;
-    fetch("/api/places")
+  // Fetch the carousel for a chosen location, or the IP-geo default when null.
+  const load = (point: GeoPoint | null, live = () => true) => {
+    setBusy(true);
+    const url = point
+      ? `/api/places?lat=${point.lat}&lng=${point.lng}&city=${encodeURIComponent(point.label)}`
+      : "/api/places";
+    fetch(url)
       .then((r) => r.json())
       .then((d: Payload) => {
-        if (!live) return;
-        if (d && Array.isArray(d.places) && d.places.length > 0) {
-          setData(d);
-          setStatus("ready");
-        } else {
-          setStatus("empty");
-        }
+        if (!live()) return;
+        setData(d);
+        setPhase(d && Array.isArray(d.places) && d.places.length > 0 ? "ready" : "empty");
+        setBusy(false);
       })
-      .catch(() => live && setStatus("empty"));
+      .catch(() => {
+        if (!live()) return;
+        setBusy(false);
+        setErr("Couldn't load places just now. Try again.");
+        setPhase((p) => (p === "loading" ? "empty" : p));
+      });
+  };
+
+  useEffect(() => {
+    let alive = true;
+    const live = () => alive;
+    let saved: GeoPoint | null = null;
+    try {
+      const raw = localStorage.getItem(SAVED_LOC);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng)) saved = p;
+      }
+    } catch {
+      saved = null;
+    }
+    if (saved) setLoc(saved);
+    load(saved, live);
     return () => {
-      live = false;
+      alive = false;
     };
   }, []);
 
-  if (status === "empty") return null;
+  const apply = (point: GeoPoint | null) => {
+    setErr("");
+    setSugs([]);
+    setHighlight(-1);
+    setLoc(point);
+    try {
+      if (point) localStorage.setItem(SAVED_LOC, JSON.stringify(point));
+      else localStorage.removeItem(SAVED_LOC);
+    } catch {
+      /* storage can be blocked; the location still applies for this visit */
+    }
+    load(point);
+  };
 
-  const city = data?.city && data.city !== "you" ? data.city : "you";
+  const useMyLocation = () => {
+    if (!("geolocation" in navigator)) {
+      setErr("Your browser can't share a location. Type a town or postcode instead.");
+      return;
+    }
+    setBusy(true);
+    setErr("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => apply({ lat: pos.coords.latitude, lng: pos.coords.longitude, label: "your location" }),
+      () => {
+        setBusy(false);
+        setErr("Location access was blocked. Type a town or postcode instead.");
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+  };
+
+  const closeSugs = () => {
+    setSugs([]);
+    setHighlight(-1);
+  };
+
+  const pick = (s: Suggestion) => {
+    setQuery("");
+    closeSugs();
+    apply(s);
+  };
+
+  // Debounced live suggestions as the visitor types.
+  const onType = (v: string) => {
+    setQuery(v);
+    setErr("");
+    setHighlight(-1);
+    if (debounce.current) clearTimeout(debounce.current);
+    const q = v.trim();
+    if (q.length < 2) {
+      setSugs([]);
+      return;
+    }
+    debounce.current = setTimeout(async () => {
+      const seq = ++reqSeq.current;
+      const list = await suggestUK(q);
+      if (seq === reqSeq.current) setSugs(list);
+    }, 220);
+  };
+
+  const onSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    if (highlight >= 0 && sugs[highlight]) return pick(sugs[highlight]);
+    if (sugs[0]) return pick(sugs[0]);
+    const q = query.trim();
+    if (!q) return;
+    setBusy(true);
+    setErr("");
+    const point = await geocodeUK(q);
+    if (!point) {
+      setBusy(false);
+      setErr(`Couldn't find "${q}". Try a UK town or postcode.`);
+      return;
+    }
+    setQuery("");
+    apply(point);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown" && sugs.length) {
+      e.preventDefault();
+      setHighlight((h) => (h + 1) % sugs.length);
+    } else if (e.key === "ArrowUp" && sugs.length) {
+      e.preventDefault();
+      setHighlight((h) => (h <= 0 ? sugs.length - 1 : h - 1));
+    } else if (e.key === "Escape") {
+      closeSugs();
+    }
+  };
+
+  // Only the plain IP-geo view with nothing to show is hidden entirely; once a
+  // visitor has set a location, keep the controls so they can change it again.
+  if (phase === "empty" && !loc && !busy) return null;
+
+  const label = loc?.label || (data?.city && data.city !== "you" ? data.city : "you");
   const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
 
   return (
     <section className="bg-white pt-16 md:pt-20 pb-8 md:pb-10">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="mb-6 flex items-end justify-between gap-4">
+        <div className="mb-4 flex items-end justify-between gap-4">
           <h2 className="font-serif text-2xl text-[#1a1a1a] md:text-3xl">
-            Dog-friendly places near <span className="text-[#B74217]">{city}</span>
+            Dog-friendly places near <span className="text-[#B74217]">{label}</span>
           </h2>
           <div className="hidden flex-shrink-0 gap-2 md:flex">
             <button type="button" aria-label="Scroll left" onClick={() => scrollBy(-1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]">
@@ -145,11 +272,76 @@ export default function NearbyPlaces() {
           </div>
         </div>
 
-        <div ref={scroller} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {status === "loading"
-            ? Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
-            : data!.places.map((p) => <Card key={p.id} place={p} />)}
+        {/* Set your location for a better result */}
+        <div className="mb-6 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={useMyLocation}
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE6D6] bg-white px-3.5 py-2 text-sm font-semibold text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217] disabled:opacity-50"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 0114 0c0 4.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+            Use my location
+          </button>
+          <form onSubmit={onSearch} className="flex items-center gap-2">
+            <div className="relative">
+              <input
+                value={query}
+                onChange={(e) => onType(e.target.value)}
+                onKeyDown={onKeyDown}
+                onBlur={() => setTimeout(closeSugs, 150)}
+                placeholder="Town or postcode"
+                aria-label="Town or postcode"
+                autoComplete="off"
+                role="combobox"
+                aria-expanded={sugs.length > 0}
+                aria-controls="nearby-suggestions"
+                className="w-44 rounded-full border border-[#EDE6D6] bg-white px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9a948a] focus:border-[#B74217]/40 focus:outline-none sm:w-56"
+              />
+              {sugs.length > 0 && (
+                <ul id="nearby-suggestions" role="listbox" className="absolute left-0 top-[calc(100%+6px)] z-20 w-[260px] overflow-hidden rounded-2xl border border-[#EDE6D6] bg-white py-1 shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
+                  {sugs.map((s, i) => (
+                    <li key={`${s.label}-${s.lat}-${i}`} role="option" aria-selected={i === highlight}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          pick(s);
+                        }}
+                        onMouseEnter={() => setHighlight(i)}
+                        className={`flex w-full flex-col items-start px-4 py-2 text-left ${i === highlight ? "bg-[#FAF6EC]" : ""}`}
+                      >
+                        <span className="text-sm font-semibold text-[#1a1a1a]">{s.label}</span>
+                        {s.sub && <span className="text-xs text-[#6b6b6b]">{s.sub}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <button type="submit" disabled={busy} className="rounded-full bg-[#B74217] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#9d3814] disabled:opacity-50">
+              Go
+            </button>
+          </form>
+          {loc && (
+            <button type="button" onClick={() => apply(null)} className="text-sm font-semibold text-[#6b6b6b] underline underline-offset-2 hover:text-[#B74217]">
+              Use my area instead
+            </button>
+          )}
         </div>
+        {err && <p className="mb-5 -mt-2 text-sm text-[#B74217]">{err}</p>}
+
+        {phase === "empty" ? (
+          <p className="py-6 text-[#6b6b6b]">
+            No dog-friendly places found near <span className="font-semibold text-[#1a1a1a]">{label}</span> yet. Try another town or postcode.
+          </p>
+        ) : (
+          <div ref={scroller} className={`flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${busy ? "opacity-60" : ""}`}>
+            {phase === "loading" || (busy && !data)
+              ? Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)
+              : data!.places.map((p) => <Card key={p.id} place={p} />)}
+          </div>
+        )}
 
         <p className="mt-4 text-sm text-[#6b6b6b]">
           Checked for dog policies, not just a sticker in the window. Opening times and Mylo's verdict are in the app.

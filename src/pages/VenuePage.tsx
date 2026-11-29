@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import PageShell from "../components/PageShell";
 import { useSeo, SITE_URL, organizationSchema } from "../lib/seo";
 import { useDownloadHref } from "../lib/platform";
+import { useVenuePhotoFit } from "../lib/venuePhoto";
 
 // A public page per dog-friendly venue (/place/:slug). The taster level of our
 // data only: category, street, BarkFind dog-policy reading and amenities. The
@@ -38,6 +39,7 @@ declare global {
 
 function PlacePhoto({ place }: { place: Place }) {
   const [failed, setFailed] = useState(false);
+  const fit = useVenuePhotoFit();
   const photo = place.photo;
   if (!photo || failed) {
     return (
@@ -56,7 +58,8 @@ function PlacePhoto({ place }: { place: Place }) {
         loading="eager"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={photo.kind === "website" ? "h-full w-full object-contain p-3" : "h-full w-full object-cover"}
+        onLoad={photo.kind === "website" ? fit.onLoad : undefined}
+        className={photo.kind === "website" ? fit.cls : "h-full w-full object-cover"}
       />
       <span className="absolute bottom-2 right-2 max-w-[92%] truncate rounded-md bg-black/45 px-1.5 py-0.5 text-[11px] text-white/95">
         Photo:{" "}
