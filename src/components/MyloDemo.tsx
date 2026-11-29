@@ -190,6 +190,9 @@ export default function MyloDemo() {
 
   const remaining = DEMOS.map((_, i) => i).filter((i) => !asked.has(i));
   const showPrompts = !busy && remaining.length > 0;
+  // After the one auto-played search, draw a tap cue on the first prompt so it's
+  // clear the demo is interactive. Drops once the viewer taps one themselves.
+  const showTapCue = !reduced && asked.size === 1 && !busy && remaining.length > 0;
 
   return (
     <div ref={rootRef} className="flex flex-col items-center gap-4">
@@ -314,11 +317,26 @@ export default function MyloDemo() {
 
                 {showPrompts && (
                   <div className="pt-0.5">
-                    <p className="mb-2 text-[11.5px] font-semibold text-[#888]">{asked.size === 0 ? "Try one of these" : "Ask something else"}</p>
+                    <p className="mb-2 flex items-center gap-1.5 text-[11.5px] font-semibold text-[#888]">
+                      <Ic d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0v6M12 8.5a1.5 1.5 0 0 1 3 0v3M15 9.5a1.5 1.5 0 0 1 3 0v4a5 5 0 0 1-5 5h-1.5a5 5 0 0 1-3.6-1.5l-3-3a1.6 1.6 0 0 1 2.3-2.2l1.3 1.2" size={13} />
+                      {asked.size === 0 ? "Tap a question to try it" : "Tap another to keep going"}
+                    </p>
                     <div className="flex flex-col gap-1.5">
-                      {remaining.map((i) => (
-                        <button key={i} type="button" onClick={() => ask(i)} className="rounded-xl border border-[#B74217]/20 bg-[#FAEFD1] px-3 py-2.5 text-left text-[13px] font-semibold text-[#B74217] transition hover:bg-[#FBF3DD]">
-                          {DEMOS[i].q}
+                      {remaining.map((idx, pos) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => ask(idx)}
+                          className="group relative flex items-center justify-between gap-2 rounded-xl border border-[#B74217]/30 bg-[#FAEFD1] px-3 py-2.5 text-left text-[13px] font-semibold text-[#B74217] shadow-[0_1px_2px_rgba(183,66,23,0.1)] transition hover:bg-[#FBF3DD] active:scale-[0.98]"
+                        >
+                          <span>{DEMOS[idx].q}</span>
+                          <Ic d="m9 18 6-6-6-6" size={15} />
+                          {pos === 0 && showTapCue && (
+                            <span className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5">
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B74217] opacity-60" />
+                              <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-[#B74217] ring-2 ring-white" />
+                            </span>
+                          )}
                         </button>
                       ))}
                     </div>
@@ -354,7 +372,7 @@ export default function MyloDemo() {
       </div>
 
       <p className="text-center text-sm font-semibold text-[#585858]">
-        An example search. Real places from the BarkFind directory.
+        Try it, tap a question above. Real places from the BarkFind directory.
       </p>
     </div>
   );
