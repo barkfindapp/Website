@@ -10,7 +10,24 @@ import Confirmed from "./pages/Confirmed";
 import CreatorsPage from "./pages/CreatorsPage";
 import ReactiveDogs from "./pages/ReactiveDogs";
 import NotFound from "./pages/NotFound";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { ANDROID_LIVE, APP_STORE_URL, PLAY_STORE_URL } from "./data/launch";
+import { isAndroid, isIOS } from "./lib/platform";
+
+// /get: the target of the download QR code. On a phone it jumps straight to the
+// right store; scanned from or opened on a desktop it lands on the homepage
+// download section, which shows both badges.
+function GetApp() {
+  useEffect(() => {
+    const url = ANDROID_LIVE && isAndroid() ? PLAY_STORE_URL : isIOS() ? APP_STORE_URL : "/#download";
+    window.location.replace(url);
+  }, []);
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#FAEFD1] px-6 text-center font-sans text-[#585858]">
+      Opening BarkFind in your app store…
+    </div>
+  );
+}
 
 // Lazy so the creator config (offer codes in src/data/creators.ts) ships in its
 // own chunk, fetched only on /with/*, and never in the main bundle a homepage
@@ -92,6 +109,8 @@ export default function App() {
       </Suspense>
     );
   }
+  // Download QR target: redirect to the right store by device.
+  if (clean === "/get") return <GetApp />;
   // Password recovery landing: client-only, reads the token Supabase puts in the URL.
   if (clean === "/reset-password") {
     return (

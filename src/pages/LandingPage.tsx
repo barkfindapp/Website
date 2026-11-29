@@ -1061,12 +1061,31 @@ function DownloadCTA() {
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)" }} />
         <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #F5F1E9 0%, transparent 70%)" }} />
 
-        <div className="relative max-w-2xl mx-auto px-6 text-center">
+        <div className="relative mx-auto max-w-3xl px-6 text-center">
           <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-5">Get BarkFind</h2>
-          <p className="text-white/85 text-lg mb-9 leading-relaxed">
+          <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-white/85">
             The map that knows your dog. Find places that genuinely suit them, not just places that tolerate dogs.
           </p>
-          <StoreButtons className="flex flex-col sm:flex-row items-center justify-center gap-4" />
+
+          {/* On a phone, tap a badge. On a computer, scan the QR. Laid out side by
+              side on desktop so it doesn't read as one tall stack. */}
+          <div className="flex flex-col items-center justify-center gap-7 md:flex-row md:gap-9">
+            {/* QR, desktop only */}
+            <div className="hidden flex-col items-center gap-2.5 md:flex">
+              <div className="rounded-2xl bg-white p-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.2)]">
+                <img src="/qr-get.svg" alt="QR code to download BarkFind" width={116} height={116} className="block h-[116px] w-[116px]" />
+              </div>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/75">Scan to download</p>
+            </div>
+            {/* OR divider, desktop only */}
+            <div className="hidden flex-col items-center gap-2 text-white/55 md:flex">
+              <span className="h-10 w-px bg-white/25" />
+              <span className="text-[11px] font-bold tracking-widest">OR</span>
+              <span className="h-10 w-px bg-white/25" />
+            </div>
+            {/* Store badges: stacked beside the QR on desktop, a row on phones */}
+            <StoreButtons size="h-[54px] w-auto" className="flex flex-col items-center gap-3.5 sm:flex-row md:flex-col md:items-stretch" />
+          </div>
         </div>
       </div>
     </section>
