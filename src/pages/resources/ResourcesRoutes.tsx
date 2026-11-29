@@ -5,14 +5,10 @@ import { SITE_URL, breadcrumbSchema, faqSchema, useSeo } from "../../lib/seo";
 import {
   events,
   formatDate,
-  groupByCounty,
   guideBySlug,
   guides,
-  matchesTown,
   news,
   newsBySlug,
-  searchAll,
-  slug,
   type EventItem,
   type Guide,
   type NewsPost,
@@ -21,9 +17,6 @@ import {
   BrandBlock,
   Breadcrumbs,
   DownloadCta,
-  EventCard,
-  EventRow,
-  GuideCard,
   ListingCard,
   NewsCard,
   PhotoCredit,
@@ -34,6 +27,7 @@ import {
   plural,
   type Crumb,
 } from "./parts";
+import GuideExplorer from "./GuideExplorer";
 
 // Router for the Discover section. Every page here renders from build-time
 // JSON (see ./data.ts). A path with no published piece behind it falls through
@@ -77,33 +71,8 @@ function CardGrid({ children }: { children: React.ReactNode }) {
   return <ul className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">{children}</ul>;
 }
 
-function GuidesByCounty({ list }: { list: Guide[] }) {
-  return (
-    <>
-      {groupByCounty(list).map(({ county, items }) => (
-        <div key={county} className="mt-6 first:mt-0">
-          <h3 className="mb-3 text-sm font-extrabold uppercase tracking-[0.06em] text-[#6b6b6b]">{county}</h3>
-          <CardGrid>
-            {items.map((g) => (
-              <li key={g.slug}>
-                <GuideCard guide={g} />
-              </li>
-            ))}
-          </CardGrid>
-        </div>
-      ))}
-    </>
-  );
-}
-
-// ─── Guide filters (area and highlights) ─────────────────────────────────────
-// Two chip rows over the town guides, shown only once there are 4 or more
-// approved guides. Area comes from the county mapping, highlights from the
-// guide highlight word list. Choices live in the URL (?area=, ?highlight=).
-
-const FILTERS_FROM = 4;
-const HIGHLIGHT_ORDER = ["Beaches", "Woodland", "Parks", "Walks", "Pubs", "Cafes", "Restaurants", "Places to stay"];
-
+// Filter and tab choices live in the query string (?q=, ?type=, ?area=,
+// ?highlight=, ?reactive=, ?sort=) so a view can be shared or linked to.
 function readParam(name: string) {
   if (typeof window === "undefined") return "";
   return new URLSearchParams(window.location.search).get(name) || "";
@@ -121,155 +90,16 @@ function writeParam(name: string, value: string) {
   }
 }
 
-const isReactive = (g: Guide) => g.places.some((p) => p.reactiveFriendly);
-
-function useGuideFilters() {
-  const enabled = guides.length >= FILTERS_FROM;
-  const areas = groupByCounty(guides).map((g) => g.county);
-  const highlights = HIGHLIGHT_ORDER.filter((h) => guides.some((g) => g.highlights.includes(h)));
-  // Only offer the reactive toggle when some, but not all, guides qualify: a
-  // filter that keeps everything (or nothing) is noise.
-  const hasReactive = enabled && guides.some(isReactive) && !guides.every(isReactive);
-  const valid = (v: string, list: string[]) => (enabled && list.some((x) => slug(x) === v) ? v : "");
-  const [area, setArea] = useState(() => valid(readParam("area"), areas));
-  const [highlight, setHighlight] = useState(() => valid(readParam("highlight"), highlights));
-  const [reactive, setReactive] = useState(() => hasReactive && readParam("reactive") === "1");
-  const list = guides.filter(
-    (g) =>
-      (!area || slug(g.county) === area) &&
-      (!highlight || g.highlights.some((h) => slug(h) === highlight)) &&
-      (!reactive || isReactive(g))
-  );
-  return {
-    enabled,
-    list,
-    rows: enabled ? (
-      <GuideFilterRows
-        areas={areas}
-        highlights={highlights}
-        hasReactive={hasReactive}
-        area={area}
-        highlight={highlight}
-        reactive={reactive}
-        onArea={(v) => {
-          setArea(v);
-          writeParam("area", v);
-        }}
-        onHighlight={(v) => {
-          setHighlight(v);
-          writeParam("highlight", v);
-        }}
-        onReactive={(v) => {
-          setReactive(v);
-          writeParam("reactive", v ? "1" : "");
-        }}
-      />
-    ) : null,
-  };
-}
-
-function ChipButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`rounded-full border px-3.5 py-1 text-sm font-bold transition ${
-        active ? "border-[#B74217] bg-[#B74217] text-white" : "border-[#EDE6D6] bg-white text-[#1a1a1a] hover:border-[#B74217]/40"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function GuideFilterRows(props: {
-  areas: string[];
-  highlights: string[];
-  hasReactive: boolean;
-  area: string;
-  highlight: string;
-  reactive: boolean;
-  onArea: (v: string) => void;
-  onHighlight: (v: string) => void;
-  onReactive: (v: boolean) => void;
-}) {
-  const row = (label: string, items: string[], value: string, on: (v: string) => void) =>
-    items.length > 1 && (
-      <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-extrabold uppercase tracking-[0.06em] text-[#6b6b6b]">{label}</span>
-        <ChipButton active={!value} onClick={() => on("")}>All</ChipButton>
-        {items.map((i) => (
-          <ChipButton key={i} active={value === slug(i)} onClick={() => on(value === slug(i) ? "" : slug(i))}>
-            {i}
-          </ChipButton>
-        ))}
-      </div>
-    );
-  return (
-    <div className="mt-3 flex flex-col gap-2">
-      {row("Area", props.areas, props.area, props.onArea)}
-      {row("Highlights", props.highlights, props.highlight, props.onHighlight)}
-      {props.hasReactive && (
-        <div role="group" aria-label="Suitability" className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-extrabold uppercase tracking-[0.06em] text-[#6b6b6b]">For</span>
-          <button
-            type="button"
-            aria-pressed={props.reactive}
-            onClick={() => props.onReactive(!props.reactive)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-sm font-bold transition ${
-              props.reactive
-                ? "border-[#3F8C89] bg-[#3F8C89] text-white"
-                : "border-[#EDE6D6] bg-white text-[#2F6F6C] hover:border-[#3F8C89]/50"
-            }`}
-          >
-            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${props.reactive ? "bg-white" : "bg-[#3F8C89]"}`} />
-            Good for reactive dogs
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── /discover ───────────────────────────────────────────────────────────────
 
-type HubType = "all" | "guides" | "events" | "news" | "press";
-const CHIPS: { type: HubType; label: string }[] = [
-  { type: "all", label: "All" },
-  { type: "guides", label: "Town guides" },
-  { type: "events", label: "Events" },
-  { type: "news", label: "News" },
-  { type: "press", label: "Press" },
-];
-
+type Tab = "guides" | "news" | "press";
 const pressReleases = news.filter((n) => n.pressRelease);
-const COUNTS: Record<HubType, number> = {
-  all: guides.length + events.length + news.length,
-  guides: guides.length,
-  events: events.length,
-  news: news.length,
-  press: pressReleases.length,
-};
+const newsOnly = news.filter((n) => !n.pressRelease);
 
-// The filter lives in the URL (/discover?type=events) so a view can be shared.
-// An unknown type, or one with nothing to show, falls back to All.
-function typeFromUrl(): HubType {
-  if (typeof window === "undefined") return "all";
-  const t = new URLSearchParams(window.location.search).get("type") as HubType | null;
-  return t && t !== "all" && CHIPS.some((c) => c.type === t) && COUNTS[t] > 0 ? t : "all";
-}
-
-// Newest guide, next event, latest news or press release. Only cards with
-// content; with nothing but guides, the newest guides instead.
-function featuredItems() {
-  const byApproved = [...guides].sort((a, b) => String(b.approvedAt).localeCompare(String(a.approvedAt)));
-  if (!events.length && !news.length) return byApproved.slice(0, 3).map((g) => ({ kind: "guide" as const, guide: g }));
-  return [
-    ...(byApproved[0] ? [{ kind: "guide" as const, guide: byApproved[0] }] : []),
-    ...(events[0] ? [{ kind: "event" as const, event: events[0] }] : []),
-    ...(news[0] ? [{ kind: "news" as const, post: news[0] }] : []),
-  ];
+function textMatch(fields: (string | null | undefined)[], query: string) {
+  const s = query.trim().toLowerCase();
+  if (!s) return true;
+  return fields.some((f) => f && f.toLowerCase().includes(s));
 }
 
 function DiscoverHub() {
@@ -282,172 +112,121 @@ function DiscoverHub() {
     imageWidth: 1200,
     imageHeight: 630,
   });
-  const [type, setType] = useState<HubType>(typeFromUrl);
   // The search term lives in the URL (/discover?q=bonfire) so a view can be
-  // shared or linked to, the same way the type chip does.
+  // shared or linked to.
   const [query, setQuery] = useState(() => readParam("q"));
-  const filters = useGuideFilters();
-  const chips = CHIPS.filter((c) => c.type === "all" || COUNTS[c.type] > 0);
-  const featured = useMemo(featuredItems, []);
-  const results = useMemo(() => searchAll(query), [query]);
-  const searching = query.trim().length > 0;
-  const show = (t: HubType) => type === "all" || type === t;
 
-  function choose(t: HubType) {
-    setType(t);
-    writeParam("type", t === "all" ? "" : t);
+  const tabsAvail: { id: Tab; label: string }[] = [
+    ...(guides.length ? [{ id: "guides" as Tab, label: "Town guides" }] : []),
+    ...(newsOnly.length ? [{ id: "news" as Tab, label: "News" }] : []),
+    ...(pressReleases.length ? [{ id: "press" as Tab, label: "Press" }] : []),
+  ];
+  const firstTab = tabsAvail[0]?.id ?? "guides";
+  const [tab, setTab] = useState<Tab>(() => {
+    const t = readParam("type") as Tab;
+    return tabsAvail.some((x) => x.id === t) ? t : firstTab;
+  });
+  function choose(t: Tab) {
+    setTab(t);
+    writeParam("type", t === firstTab ? "" : t);
   }
 
-  const guideResults = results.guides.map((g) => guideBySlug(g.slug)).filter((g): g is Guide => Boolean(g));
-  const newsResults = type === "press" ? results.news.filter((n) => n.pressRelease) : results.news;
-  const hasResults =
-    (show("guides") && guideResults.length > 0) ||
-    (show("events") && results.events.length > 0) ||
-    ((show("news") || type === "press") && newsResults.length > 0);
-  const newsList = type === "press" ? pressReleases : news;
+  const guideMatches = guides.filter((g) => textMatch([g.town, g.county], query));
+  const newsMatches = newsOnly.filter((n) => textMatch([n.title, n.summary], query));
+  const pressMatches = pressReleases.filter((n) => textMatch([n.title, n.summary], query));
+  const countFor = (id: Tab) =>
+    id === "guides" ? guideMatches.length : id === "news" ? newsMatches.length : pressMatches.length;
+  const hasAny = guides.length + news.length > 0;
 
   return (
     <PageShell title="Discover" subtitle="Dog-friendly town guides, news and events from BarkFind." maxWidth={WIDE}>
       <Breadcrumbs items={[HOME, DISCOVER]} />
 
-      {COUNTS.all > 0 && (
+      {hasAny && (
         <div className="rounded-[22px] border border-[#EDE6D6] bg-[#F5F1E9] p-4 md:p-5">
-          <TownSearch value={query} onChange={(v) => { setQuery(v); writeParam("q", v); }} label="Search town guides, events and news" placeholder="Search towns, events and news" />
-          {chips.length > 2 && (
-            <div role="group" aria-label="Show" className="mt-3 flex flex-wrap gap-2">
-              {chips.map((c) => (
+          <TownSearch
+            value={query}
+            onChange={(v) => {
+              setQuery(v);
+              writeParam("q", v);
+            }}
+            label="Search town guides, news and press"
+            placeholder="Search towns, news and press"
+          />
+          {tabsAvail.length > 1 && (
+            <div role="tablist" aria-label="Discover" className="mt-3 flex flex-wrap gap-2">
+              {tabsAvail.map((t) => (
                 <button
-                  key={c.type}
+                  key={t.id}
                   type="button"
-                  onClick={() => choose(c.type)}
-                  aria-pressed={type === c.type}
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => choose(t.id)}
                   className={`rounded-full border px-4 py-1.5 text-sm font-bold transition ${
-                    type === c.type
+                    tab === t.id
                       ? "border-[#B74217] bg-[#B74217] text-white"
                       : "border-[#EDE6D6] bg-white text-[#1a1a1a] hover:border-[#B74217]/40"
                   }`}
                 >
-                  {c.label}
+                  {t.label}
+                  <span className={`ml-1.5 text-xs font-semibold ${tab === t.id ? "text-white/70" : "text-[#8a8275]"}`}>
+                    {countFor(t.id)}
+                  </span>
                 </button>
               ))}
             </div>
           )}
-          {!searching && (type === "all" || type === "guides") && filters.rows}
         </div>
       )}
 
-      {searching ? (
-        <div aria-live="polite">
-          {show("guides") && guideResults.length > 0 && (
-            <Section title="Town guides">
-              <CardGrid>
-                {guideResults.map((g) => (
-                  <li key={g.slug}>
-                    <GuideCard guide={g} />
-                  </li>
-                ))}
-              </CardGrid>
-            </Section>
+      {tab === "guides" &&
+        (guides.length ? (
+          <GuideExplorer guides={guides} query={query} />
+        ) : (
+          <p className="mt-8 text-[#585858]">Town guides are on the way.</p>
+        ))}
+
+      {tab === "news" && (
+        <div className="mt-8" aria-live="polite">
+          {newsMatches.length ? (
+            <CardGrid>
+              {newsMatches.map((n) => (
+                <li key={n.slug}>
+                  <NewsCard post={n} />
+                </li>
+              ))}
+            </CardGrid>
+          ) : (
+            <p className="text-[#585858]">Nothing in the news matches that yet.</p>
           )}
-          {show("events") && results.events.length > 0 && (
-            <Section title="Events">
-              <ul className="grid gap-3 md:grid-cols-2">
-                {results.events.map((e) => (
-                  <li key={e.id}>
-                    <EventRow event={e} />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-          {(show("news") || type === "press") && newsResults.length > 0 && (
-            <Section title="News">
-              <CardGrid>
-                {newsResults.map((n) => (
-                  <li key={n.slug}>
-                    <NewsCard post={n} />
-                  </li>
-                ))}
-              </CardGrid>
-            </Section>
-          )}
-          {!hasResults && <p className="mt-8 text-[#585858]">Nothing matches that yet.</p>}
         </div>
-      ) : (
-        <>
-          {type === "all" && featured.length > 0 && (
-            <section aria-label="Featured" className="mt-8">
-              <CardGrid>
-                {featured.map((f) => (
-                  <li key={f.kind === "guide" ? `g-${f.guide.slug}` : f.kind === "event" ? `e-${f.event.id}` : `n-${f.post.slug}`}>
-                    {f.kind === "guide" ? <GuideCard guide={f.guide} /> : f.kind === "event" ? <EventCard event={f.event} /> : <NewsCard post={f.post} />}
-                  </li>
-                ))}
-              </CardGrid>
-            </section>
-          )}
+      )}
 
-          {show("guides") && guides.length > 0 && (
-            <Section title="Town guides">
-              {filters.list.length ? (
-                <GuidesByCounty list={filters.list} />
-              ) : (
-                <p className="text-[#585858]">No town guide matches those filters yet.</p>
-              )}
-              <p>
-                <a href="/dog-friendly" className={SEE_ALL}>
-                  See all {plural(guides.length, "town guide")}
-                </a>
-              </p>
-            </Section>
+      {tab === "press" && (
+        <div className="mt-8" aria-live="polite">
+          {pressMatches.length ? (
+            <CardGrid>
+              {pressMatches.map((n) => (
+                <li key={n.slug}>
+                  <NewsCard post={n} />
+                </li>
+              ))}
+            </CardGrid>
+          ) : (
+            <p className="text-[#585858]">No press releases match that yet.</p>
           )}
-
-          {show("events") && events.length > 0 && (
-            <Section title="Events">
-              <ul className="grid gap-3 md:grid-cols-2">
-                {(type === "events" ? events : events.slice(0, 6)).map((e) => (
-                  <li key={e.id}>
-                    <EventRow event={e} />
-                  </li>
-                ))}
-              </ul>
-              <p>
-                <a href="/events" className={SEE_ALL}>
-                  See all {plural(events.length, "event")}
-                </a>
-              </p>
-            </Section>
-          )}
-
-          {(show("news") || type === "press") && newsList.length > 0 && (
-            <Section title={type === "press" ? "Press releases" : "News"}>
-              <CardGrid>
-                {(type === "all" ? newsList.slice(0, 3) : newsList).map((n) => (
-                  <li key={n.slug}>
-                    <NewsCard post={n} />
-                  </li>
-                ))}
-              </CardGrid>
-              <p>
-                <a href="/news" className={SEE_ALL}>
-                  See all news
-                </a>
-              </p>
-            </Section>
-          )}
-
-        </>
+        </div>
       )}
 
       <a
         href="/reactive-dogs"
-        className="mt-8 block rounded-[22px] border border-[#EDE6D6] bg-[#F5F1E9] p-5 md:p-6 hover:border-[#B74217]/40 transition-colors"
+        className="mt-10 block rounded-[22px] border border-[#EDE6D6] bg-[#F5F1E9] p-5 md:p-6 hover:border-[#B74217]/40 transition-colors"
       >
         <p className="text-xs font-bold uppercase tracking-widest text-[#B74217] mb-1">For reactive dogs</p>
         <h2 className="font-serif text-xl md:text-2xl text-[#1a1a1a] mb-1">Finding places that suit a reactive dog</h2>
         <p className="text-[#585858] leading-relaxed">
-          Room to spread out, a corner away from the door, space where another dog is not about to appear.
-          How to find the places that work, and why it is the thing BarkFind cares about most.
+          Room to spread out, a corner away from the door, space where another dog is not about to appear. How to find the
+          places that work, and why it is the thing BarkFind cares about most.
         </p>
       </a>
 
@@ -469,9 +248,7 @@ function GuideIndex() {
     imageHeight: 630,
     jsonLd: breadcrumbSchema([HOME, DISCOVER, GUIDES]),
   });
-  const [query, setQuery] = useState("");
-  const filters = useGuideFilters();
-  const list = filters.list.filter((g) => matchesTown(g, query));
+  const [query, setQuery] = useState(() => readParam("q"));
 
   return (
     <PageShell
@@ -480,11 +257,16 @@ function GuideIndex() {
       maxWidth={WIDE}
     >
       <Breadcrumbs items={[HOME, DISCOVER, GUIDES]} />
-      <TownSearch value={query} onChange={setQuery} />
-      {filters.rows}
-      <div className="mt-8">
-        {list.length ? <GuidesByCounty list={list} /> : <p className="text-[#585858]">No guide for that town yet.</p>}
+      <div className="rounded-[22px] border border-[#EDE6D6] bg-[#F5F1E9] p-4 md:p-5">
+        <TownSearch
+          value={query}
+          onChange={(v) => {
+            setQuery(v);
+            writeParam("q", v);
+          }}
+        />
       </div>
+      <GuideExplorer guides={guides} query={query} />
       <DownloadCta />
     </PageShell>
   );
