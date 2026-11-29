@@ -163,7 +163,7 @@ function CardLabel({ children, sponsored }: { children: React.ReactNode; sponsor
 
 export function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-[#EDE6D6] bg-[#F5F1E9] px-[11px] py-1 text-xs font-bold text-[#1a1a1a]">{children}</span>
+    <span className="rounded-full bg-[#E7E4E0] px-2.5 py-1 text-xs font-bold text-[#2F291E]">{children}</span>
   );
 }
 
@@ -334,9 +334,9 @@ export function CategoryTile({ category, label }: { category: string | null; lab
 function PolicyChip({ policy }: { policy: NonNullable<PlaceTeaser["policy"]> }) {
   const tone =
     policy.kind === "welcome"
-      ? "border-[#96BD99]/50 bg-[#EEF5EE] text-[#3f6b44]"
-      : "border-[#EDE6D6] bg-[#F5F1E9] text-[#1a1a1a]";
-  return <span className={`rounded-full border px-[11px] py-1 text-xs font-bold ${tone}`}>{policy.label}</span>;
+      ? "bg-[#E3EFDF] text-[#3F6B44]"
+      : "bg-[#F5E6DE] text-[#B74217]";
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}>{policy.label}</span>;
 }
 
 function PlacePhoto({ place }: { place: PlaceTeaser }) {

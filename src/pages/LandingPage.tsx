@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSeo, organizationSchema, softwareApplicationSchema, faqSchema } from "../lib/seo";
 import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
+import { Lu, Paw, Chip, type CatKey } from "../components/chips";
 import { useIsAndroid, useDownloadHref } from "../lib/platform";
 import BonfireBanner from "../components/BonfireBanner"; // TEMPORARY: remove after 10 Nov 2026
 
@@ -15,62 +16,136 @@ function ordered(android: boolean, ios: React.ReactNode, play: React.ReactNode) 
 
 // ─── Nav ─────────────────────────────────────────────────────────────────────
 
+type NavItem = { label: string; href: string; desc: string };
+type NavMenu = { id: string; label: string; items: NavItem[] };
+const NAV_MENUS: NavMenu[] = [
+  {
+    id: "product",
+    label: "Product",
+    items: [
+      { label: "Mylo AI", href: "/#mylo", desc: "The in-app guide that knows your dog" },
+      { label: "Features", href: "/#features", desc: "Everything BarkFind does" },
+      { label: "How it works", href: "/#how-it-works", desc: "Up and running in two minutes" },
+      { label: "Pricing", href: "/#pricing", desc: "Free to browse, simple plans" },
+    ],
+  },
+  {
+    id: "discover",
+    label: "Discover",
+    items: [
+      { label: "Town guides", href: "/dog-friendly", desc: "Dog-friendly places, town by town" },
+      { label: "For reactive dogs", href: "/reactive-dogs", desc: "Places with space and calm corners" },
+      { label: "News", href: "/news", desc: "Dog-friendly news and changes" },
+      { label: "All of Discover", href: "/discover", desc: "Guides, news and more" },
+    ],
+  },
+  {
+    id: "more",
+    label: "More",
+    items: [
+      { label: "Treats", href: "/treats", desc: "Earn rewards for honest reviews" },
+      { label: "For business", href: "/business", desc: "Claim and manage your venue" },
+      { label: "Creators", href: "/creators", desc: "Partner with BarkFind" },
+      { label: "Support", href: "/support", desc: "Help, contact and FAQs" },
+    ],
+  },
+];
+
 function Nav() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const downloadHref = useDownloadHref();
-  const navPill =
-    "inline-flex items-center px-5 py-2.5 rounded-full bg-[#B74217] text-white text-sm font-bold hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/30";
+  // Close the mega panel on a short delay so the pointer can travel from the
+  // trigger across the gap into the panel without it vanishing.
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
+  const openMenu = (id: string) => {
+    clearTimeout(closeTimer.current);
+    setOpen(id);
+  };
+  const cancelClose = () => clearTimeout(closeTimer.current);
+  const scheduleClose = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(null), 160);
+  };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#FAEFD1]/80 backdrop-blur-md border-b border-[#B74217]/10">
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="/" className="flex items-center">
-          <img src="/barkfind-logo-rust.png" alt="BarkFind" className="h-8" />
+    <header className="sticky top-0 z-50 px-3 sm:px-5 lg:px-8 pt-3">
+      <div
+        className="relative mx-auto flex h-14 max-w-[1180px] items-center justify-between rounded-full bg-white/85 pl-5 pr-3 shadow-[0_8px_30px_rgba(40,30,15,0.10)] ring-1 ring-black/[0.06] backdrop-blur-md"
+        onMouseLeave={scheduleClose}
+      >
+        <a href="/" className="flex flex-shrink-0 items-center">
+          <img src="/barkfind-logo-rust.png" alt="BarkFind" className="h-7" />
         </a>
 
-        <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-[#585858]">
-          <a href="#mylo" className="hover:text-[#B74217] transition-colors">Mylo AI</a>
-          <a href="#features" className="hover:text-[#B74217] transition-colors">Features</a>
-          <a href="#pricing" className="hover:text-[#B74217] transition-colors">Pricing</a>
-          <a href="#faq" className="hover:text-[#B74217] transition-colors">FAQ</a>
-          <a href="/discover" className="hover:text-[#B74217] transition-colors">Discover</a>
+        {/* Desktop nav with mega dropdowns */}
+        <nav className="hidden items-center gap-1 md:flex">
+          {NAV_MENUS.map((menu) => (
+            <div key={menu.id} className="static" onMouseEnter={() => openMenu(menu.id)}>
+              <button
+                type="button"
+                onClick={() => setOpen(open === menu.id ? null : menu.id)}
+                aria-expanded={open === menu.id}
+                className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${open === menu.id ? "bg-[#F5E6DE] text-[#B74217]" : "text-[#585858] hover:text-[#B74217]"}`}
+              >
+                {menu.label}
+                <svg className={`h-3.5 w-3.5 transition-transform ${open === menu.id ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </div>
+          ))}
         </nav>
 
-        <a href={downloadHref} className={`hidden md:inline-flex ${navPill}`}>
-          Start Free Trial
-        </a>
+        <div className="flex items-center gap-2">
+          <a href={downloadHref} className="hidden rounded-full bg-[#B74217] px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#B74217]/30 transition-colors hover:bg-[#9d3814] md:inline-flex">
+            Start free trial
+          </a>
+          <button
+            className="rounded-full p-2 text-[#212121] md:hidden"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+          >
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d={mobileOpen ? "M6 18 18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+            </svg>
+          </button>
+        </div>
 
-        <button
-          className="md:hidden p-2 text-[#212121]"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-        >
-          {menuOpen ? (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
-        </button>
+        {/* Mega panel */}
+        {open && (
+          <div
+            className="absolute left-1/2 top-full hidden w-[560px] max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-3 md:block"
+            onMouseEnter={cancelClose}
+            onMouseLeave={scheduleClose}
+          >
+            <div className="rounded-[22px] bg-white p-3 shadow-[0_16px_40px_rgba(40,30,15,0.16)] ring-1 ring-black/[0.07]">
+              <div className="grid grid-cols-2 gap-1">
+                {NAV_MENUS.find((m) => m.id === open)!.items.map((it) => (
+                  <a key={it.href} href={it.href} className="group/item rounded-2xl p-3 transition-colors hover:bg-[#FBF5EC]" onClick={() => setOpen(null)}>
+                    <p className="text-sm font-bold text-[#1a1a1a] group-hover/item:text-[#B74217]">{it.label}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-[#6b6b6b]">{it.desc}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {menuOpen && (
-        <div className="md:hidden bg-[#FAEFD1] border-t border-[#B74217]/10 px-6 py-4 flex flex-col gap-4 text-sm font-semibold">
-          <a href="#mylo" onClick={() => setMenuOpen(false)} className="text-[#585858]">Mylo AI</a>
-          <a href="#features" onClick={() => setMenuOpen(false)} className="text-[#585858]">Features</a>
-          <a href="#pricing" onClick={() => setMenuOpen(false)} className="text-[#585858]">Pricing</a>
-          <a href="#faq" onClick={() => setMenuOpen(false)} className="text-[#585858]">FAQ</a>
-          <a href="/discover" onClick={() => setMenuOpen(false)} className="text-[#585858]">Discover</a>
-          <a
-            href={downloadHref}
-            onClick={() => setMenuOpen(false)}
-            className="text-center px-5 py-2 rounded-full bg-[#B74217] text-white font-bold shadow-sm"
-          >
-            Start Free Trial
-          </a>
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <div className="mx-auto mt-2 max-w-[1180px] rounded-[22px] bg-white p-4 shadow-[0_16px_40px_rgba(40,30,15,0.16)] ring-1 ring-black/[0.07] md:hidden">
+          {NAV_MENUS.map((menu) => (
+            <div key={menu.id} className="mb-3">
+              <p className="mb-1 px-1 text-xs font-bold uppercase tracking-widest text-[#B74217]">{menu.label}</p>
+              <div className="grid grid-cols-2 gap-1">
+                {menu.items.map((it) => (
+                  <a key={it.href} href={it.href} onClick={() => setMobileOpen(false)} className="rounded-xl px-2 py-1.5 text-sm font-semibold text-[#585858]">{it.label}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+          <a href="/discover" onClick={() => setMobileOpen(false)} className="block px-1 py-1.5 text-sm font-semibold text-[#585858]">Discover</a>
+          <a href={downloadHref} onClick={() => setMobileOpen(false)} className="mt-2 block rounded-full bg-[#B74217] px-5 py-2.5 text-center text-sm font-bold text-white">Start free trial</a>
         </div>
       )}
     </header>
@@ -79,33 +154,33 @@ function Nav() {
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
+// Inset "banner" module: a near-full-width rounded panel (small side gutter) with
+// the card hairline ring, so a section reads as one big card on the page.
+function Banner({ bg, id, children }: { bg: string; id?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
+      <div
+        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-20 md:py-24"
+        style={{ background: bg }}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function Hero() {
   const android = useIsAndroid();
   return (
-    <section
-      className="relative overflow-hidden"
-      style={{
-        background: "radial-gradient(ellipse 80% 60% at 60% 40%, #f5e6c8 0%, #FAEFD1 50%, #f0e8d4 100%)",
-      }}
-    >
-      {/* Subtle decorative circle */}
+    <section className="relative z-0 -mt-[68px] px-3 sm:px-5 lg:px-8 pb-3 md:pb-5">
       <div
-        className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full opacity-30 pointer-events-none"
-        style={{ background: "radial-gradient(circle, #B74217 0%, transparent 70%)" }}
-      />
-      <div
-        className="absolute -bottom-20 -left-20 w-[350px] h-[350px] rounded-full opacity-20 pointer-events-none"
-        style={{ background: "radial-gradient(circle, #4FA4A1 0%, transparent 70%)" }}
-      />
-
+        className="relative overflow-hidden rounded-b-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px]"
+        style={{ background: "linear-gradient(150deg, #FFFFFF 0%, #FBF5EC 46%, #F2E9D6 100%)" }}
+      >
       <div className="relative max-w-6xl mx-auto px-6 py-20 md:py-32 flex flex-col md:flex-row items-center gap-14">
         <div className="flex-1 text-center md:text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/60 text-[#B74217] text-xs font-bold mb-7 border border-[#B74217]/20 shadow-sm backdrop-blur-sm">
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7.5V12l3 1.75" />
-            </svg>
-            14-day free trial
+          <div className="mb-7 flex justify-center md:justify-start">
+            <Chip label="14-day free trial" cat="rust" selected icon={<Lu><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></Lu>} />
           </div>
 
           <h1 className="font-serif text-4xl md:text-5xl lg:text-[3.75rem] text-[#1a1a1a] leading-[1.1] mb-5 tracking-tight">
@@ -165,12 +240,6 @@ function Hero() {
           />
         </div>
       </div>
-
-      {/* Wave divider */}
-      <div className="absolute bottom-0 left-0 right-0 overflow-hidden leading-none">
-        <svg viewBox="0 0 1440 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-          <path d="M0 40L60 34C120 28 240 16 360 13.3C480 10.7 600 17.3 720 21.3C840 25.3 960 26.7 1080 24C1200 21.3 1320 14.7 1380 11.3L1440 8V40H1380C1320 40 1200 40 1080 40C960 40 840 40 720 40C600 40 480 40 360 40C240 40 120 40 60 40H0Z" fill="white" />
-        </svg>
       </div>
     </section>
   );
@@ -222,100 +291,99 @@ const SCREENS = [
   },
 ];
 
+// Per-card slice of one continuous wash. Each card carries its own linear
+// gradient (so the gaps between cards stay white, not sand), but the colour at
+// each card's right edge matches the next card's left edge, so across the row it
+// still reads as one gradient that dips in and out: white, up to a soft sand peak
+// on Explore, back to white on Save, up to the peak again on Dog Profile, then
+// white. Angle 80deg (a touch anti-clockwise of horizontal). The peak sand is light.
+const SHOWCASE_GRADS = [
+  "linear-gradient(80deg, #FFFFFF 0%, #F8F3E9 100%)", // Discover: white -> light
+  "linear-gradient(80deg, #F8F3E9 0%, #F5EDDE 45%, #F9F5EC 100%)", // Explore: peak
+  "linear-gradient(80deg, #F9F5EC 0%, #FFFFFF 52%, #FFFFFF 100%)", // Save: into white
+  "linear-gradient(80deg, #FFFFFF 0%, #F6EFE1 100%)", // Reviews: white -> light
+  "linear-gradient(80deg, #F6EFE1 0%, #F5EDDE 28%, #FFFFFF 100%)", // Dog Profile: peak -> white
+];
+
 function AppShowcase() {
-  const initialTab = (() => {
-    const id = new URLSearchParams(window.location.search).get("tab");
-    const idx = SCREENS.findIndex((s) => s.id === id);
-    return idx >= 0 ? idx : 0;
-  })();
-  const [active, setActive] = useState(initialTab);
+  const scroller = useRef<HTMLDivElement>(null);
+  const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
+
+  // Fade the carousel edges only where there is more to scroll: no left fade at
+  // the very start (so the first card's edge shows in full), no right fade at the
+  // end. Cards blend in/out as they scroll past the container edge.
+  const [edges, setEdges] = useState({ start: true, end: false });
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const update = () => {
+      setEdges({
+        start: el.scrollLeft <= 2,
+        end: el.scrollLeft >= el.scrollWidth - el.clientWidth - 2,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  const maskStops = [
+    edges.start ? "#000 0%" : "transparent 0%",
+    edges.start ? null : "#000 5%",
+    edges.end ? null : "#000 95%",
+    edges.end ? "#000 100%" : "transparent 100%",
+  ].filter(Boolean);
+  const mask = `linear-gradient(to right, ${maskStops.join(", ")})`;
 
   return (
     <section className="pt-10 md:pt-12 pb-24 bg-white overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-14">
-          <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">The App</p>
-          <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a] mb-5">
-            See it in action
-          </h2>
-          <p className="text-lg text-[#585858] max-w-xl mx-auto">
-            Built for dog owners. Designed to make every outing easier.
-          </p>
-        </div>
-
-        {/* ── Mobile: compact pill tabs on top, phone always visible ── */}
-        <div className="lg:hidden">
-          <div className="flex gap-2 overflow-x-auto pb-3 -mx-6 px-6 mb-7 snap-x">
-            {SCREENS.map((screen, i) => (
-              <button
-                key={screen.id}
-                onClick={() => setActive(i)}
-                className={`snap-start whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold transition-all flex-shrink-0 ${
-                  active === i
-                    ? "bg-[#B74217] text-white shadow-sm"
-                    : "bg-[#FAEFD1] text-[#585858]"
-                }`}
-              >
-                {screen.label}
-              </button>
-            ))}
+        <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="text-center md:text-left">
+            <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">The App</p>
+            <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a] mb-4">
+              See it in action
+            </h2>
+            <p className="text-lg text-[#585858] max-w-xl mx-auto md:mx-0">
+              Built for dog owners. Designed to make every outing easier.
+            </p>
           </div>
-
-          <div className="relative flex justify-center">
-            <PhoneShot key={active} src={SCREENS[active].image} alt={SCREENS[active].title} className="relative w-60 fade-in" />
-          </div>
-
-          <div className="text-center mt-7 max-w-sm mx-auto">
-            <h3 className="font-bold text-[#1a1a1a] text-lg mb-2">{SCREENS[active].title}</h3>
-            <p className="text-sm text-[#585858] leading-relaxed">{SCREENS[active].description}</p>
-          </div>
-        </div>
-
-        {/* ── Desktop: tabs left, phone right ── */}
-        <div className="hidden lg:flex flex-row items-center gap-16">
-          <div className="flex-1 max-w-lg">
-            <div className="flex flex-col gap-3">
-              {SCREENS.map((screen, i) => (
-                <button
-                  key={screen.id}
-                  onClick={() => setActive(i)}
-                  className={`text-left rounded-2xl px-6 py-5 transition-all border ${
-                    active === i
-                      ? "bg-[#FAEFD1] border-[#B74217]/20 shadow-sm"
-                      : "bg-white border-stone-100 hover:border-stone-200 hover:bg-stone-50"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 mb-1">
-                    <span
-                      className={`text-xs font-bold uppercase tracking-widest transition-colors ${
-                        active === i ? "text-[#B74217]" : "text-[#585858]"
-                      }`}
-                    >
-                      {screen.label}
-                    </span>
-                    {active === i && <span className="w-1.5 h-1.5 rounded-full bg-[#B74217]" />}
-                  </div>
-                  <p className={`font-bold text-base mb-1 ${active === i ? "text-[#1a1a1a]" : "text-[#585858]"}`}>
-                    {screen.title}
-                  </p>
-                  {active === i && (
-                    <p className="text-sm text-[#585858] leading-relaxed mt-2">{screen.description}</p>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex-shrink-0 flex justify-center relative">
-            <PhoneShot key={active} src={SCREENS[active].image} alt={SCREENS[active].title} className="relative w-72 fade-in" />
+          <div className="hidden flex-shrink-0 gap-2 md:flex">
+            <button type="button" aria-label="Scroll left" onClick={() => scrollBy(-1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <button type="button" aria-label="Scroll right" onClick={() => scrollBy(1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-[#EDE6D6] bg-white text-[#1a1a1a] transition hover:border-[#B74217]/40 hover:text-[#B74217]">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
           </div>
         </div>
       </div>
 
-      <style>{`
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .fade-in { animation: fadeIn 0.25s ease; }
-      `}</style>
+      {/* Left-to-right carousel. Each card carries its own slice of the wash
+          (SHOWCASE_GRADS) so the gradient stays inside the cards and the gaps
+          between them are plain white; the edge colours match so the row still
+          reads as one continuous gradient. */}
+      <div className="mx-auto max-w-6xl">
+        <div ref={scroller} style={{ maskImage: mask, WebkitMaskImage: mask }} className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 py-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {SCREENS.map((screen, i) => (
+            <div
+              key={screen.id}
+              style={{ background: SHOWCASE_GRADS[i] }}
+              className="flex w-[330px] flex-shrink-0 snap-start flex-col rounded-[28px] p-7 ring-1 ring-black/[0.07] shadow-[0_6px_34px_rgba(55,45,25,0.06)] sm:w-[370px]"
+            >
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#B74217]">{screen.label}</p>
+              <h3 className="mb-2.5 font-serif text-2xl leading-tight text-[#1a1a1a]">{screen.title}</h3>
+              <p className="mb-8 text-sm leading-relaxed text-[#585858]">{screen.description}</p>
+              <div className="mt-auto flex justify-center">
+                <PhoneShot src={screen.image} alt={screen.title} className="w-60 sm:w-64" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -428,18 +496,11 @@ function MyloCarousel() {
 
 function Mylo() {
   return (
-    <section
-      id="mylo"
-      className="py-24 overflow-hidden relative"
-      style={{ background: "linear-gradient(135deg, #FAEFD1 0%, #f5e8c8 100%)" }}
-    >
-      <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full opacity-20 pointer-events-none" style={{ background: "radial-gradient(circle, #B74217 0%, transparent 70%)" }} />
-
+    <Banner id="mylo" bg="linear-gradient(150deg, #FFFFFF 0%, #FBF5EC 46%, #F2E9D6 100%)">
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#B74217]/10 text-[#B74217] text-xs font-bold mb-5 border border-[#B74217]/20">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B74217] animate-pulse" />
-            New · AI Assistant
+          <div className="mb-5 flex justify-center">
+            <Chip label="New · AI Assistant" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
           </div>
           <div className="flex items-center justify-center gap-3 mb-5">
             <MyloAvatar className="w-12 h-12" />
@@ -463,7 +524,7 @@ function Mylo() {
             <div className="flex flex-col gap-5 mb-8">
               {MYLO_POINTS.map((p) => (
                 <div key={p.title} className="flex gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-[#B74217] flex-shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[#B74217] shadow-sm flex items-center justify-center text-white flex-shrink-0">
                     {p.icon}
                   </div>
                   <div>
@@ -489,32 +550,51 @@ function Mylo() {
           </div>
         </div>
       </div>
-    </section>
+    </Banner>
   );
 }
 
 // ─── Trust Bar ────────────────────────────────────────────────────────────────
 
+// Revolving trust banner, built from the shared app-category Chip (see
+// components/chips.tsx). Live-verified figures: 45,169 places, 872 secure fields,
+// 1,136 towns (rounded down). Colours/icons borrow from the app's categories
+// where there's a match (secure fields = deep teal + fence, beaches = teal + palm).
+type TrustChip = { label: string; cat: CatKey; selected?: boolean; icon: React.ReactNode };
+const TRUST_CHIPS: TrustChip[] = [
+  { label: "45,000+ places on the map", cat: "rust", selected: true, icon: <Paw /> },
+  { label: "Matched to your dog's temperament", cat: "nature", icon: <Lu><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z" /></Lu> },
+  { label: "Free to browse", cat: "teal", selected: true, icon: <Lu><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></Lu> },
+  { label: "Ask Mylo, the guide who knows your dog", cat: "rust", icon: <Lu><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /><path d="M8 12h.01M12 12h.01M16 12h.01" /></Lu> },
+  { label: "850+ secure dog fields", cat: "deepTeal", selected: true, icon: <Lu><path d="M4 3 2 5v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z" /><path d="M6 8h4" /><path d="M6 18h4" /><path d="m12 3-2 2v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z" /><path d="M14 8h4" /><path d="M14 18h4" /><path d="m20 3-2 2v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z" /></Lu> },
+  { label: "Dog policies checked, not assumed", cat: "ink", icon: <Lu><path d="M20 13c0 5-3.5 7.5-7.7 8.9a.9.9 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z" /><path d="m9 12 2 2 4-4" /></Lu> },
+  { label: ANDROID_LIVE ? "14-day free trial, cancel any time" : "iOS now, Android coming soon", cat: "rust", selected: true, icon: <Lu><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></Lu> },
+  { label: "Made for reactive dogs", cat: "teal", icon: <Lu><path d="M20 13c0 5-3.5 7.5-7.7 8.9a.9.9 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z" /></Lu> },
+  { label: "1,100+ towns and villages", cat: "woodland", selected: true, icon: <Lu><path d="M20 10c0 4.4-8 12-8 12s-8-7.6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Lu> },
+  { label: "Seasonal beach rules included", cat: "teal", icon: <Lu><path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4" /><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3" /><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35" /><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14" /></Lu> },
+  { label: "Reviewed by dog owners", cat: "nature", icon: <Lu><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /></Lu> },
+];
+
+// A continuous right-to-left marquee, rendered twice so the track loops
+// seamlessly. Pauses on hover and for reduced-motion.
 function TrustBar() {
-  const items = [
-    "Community-powered reviews",
-    "Somewhere that suits your dog",
-    "Cafes, parks, pubs & more",
-    ANDROID_LIVE ? "14-day free trial" : "iOS now, Android coming soon",
-  ];
   return (
-    <div className="bg-white py-5 border-b border-stone-100">
-      <div className="max-w-5xl mx-auto px-6 flex flex-wrap justify-center items-center gap-x-8 gap-y-2">
-        {items.map((item, i) => (
-          <span key={item} className="flex items-center gap-2 text-sm font-semibold text-[#585858]">
-            {i > 0 && <span className="hidden sm:inline text-stone-200 mr-4">·</span>}
-            <svg className="w-4 h-4 text-[#4FA4A1] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            {item}
-          </span>
-        ))}
+    <div className="group bg-white py-7">
+      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
+        <div className="tb-marquee flex w-max gap-3.5">
+          {[...TRUST_CHIPS, ...TRUST_CHIPS].map((chip, i) => (
+            <span key={i} aria-hidden={i >= TRUST_CHIPS.length} className="flex-shrink-0">
+              <Chip label={chip.label} cat={chip.cat} selected={chip.selected} icon={chip.icon} />
+            </span>
+          ))}
+        </div>
       </div>
+      <style>{`
+        @keyframes tbMarquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+        .tb-marquee { animation: tbMarquee 38s linear infinite; }
+        .group:hover .tb-marquee { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .tb-marquee { animation: none; } }
+      `}</style>
     </div>
   );
 }
@@ -626,7 +706,7 @@ function Features() {
               key={f.title}
               className="group bg-white rounded-2xl p-7 flex flex-col gap-4 border border-stone-100 shadow-sm shadow-stone-100 hover:shadow-md hover:shadow-stone-200 hover:-translate-y-0.5 transition-all duration-200"
             >
-              <div className="w-11 h-11 rounded-xl bg-[#FAEFD1] flex items-center justify-center text-[#B74217] flex-shrink-0">
+              <div className="w-11 h-11 rounded-full bg-[#B74217] flex items-center justify-center text-white flex-shrink-0">
                 {f.icon}
               </div>
               <div>
@@ -648,7 +728,7 @@ function Features() {
 // cues used across Discover. Links to the /reactive-dogs pillar.
 function ReactiveBand() {
   return (
-    <section className="py-24" style={{ background: "#EAF4F3" }}>
+    <Banner bg="#EAF4F3">
       <div className="max-w-4xl mx-auto px-6 text-center">
         <p className="text-sm font-bold text-[#2F6F6C] uppercase tracking-widest mb-3">For reactive dogs</p>
         <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a] mb-5 leading-tight">
@@ -669,7 +749,7 @@ function ReactiveBand() {
           </svg>
         </a>
       </div>
-    </section>
+    </Banner>
   );
 }
 
@@ -727,14 +807,13 @@ const REWARDS = [
 
 function Rewards() {
   return (
-    <section className="py-24 overflow-hidden" style={{ background: "#F5F3EF" }}>
+    <Banner bg="#F5F3EF">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
           {/* Left: copy */}
           <div className="flex-1 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#4FA4A1]/10 text-[#4FA4A1] text-xs font-bold mb-5 border border-[#4FA4A1]/20">
-              <PawMark className="w-3.5 h-3.5" color="#4FA4A1" />
-              Upcoming Treats
+            <div className="mb-5 flex justify-center lg:justify-start">
+              <Chip label="Upcoming Treats" cat="teal" icon={<Paw />} />
             </div>
             <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a] mb-5 leading-tight">
               Review places.<br />
@@ -794,7 +873,7 @@ function Rewards() {
           </div>
         </div>
       </div>
-    </section>
+    </Banner>
   );
 }
 
@@ -820,10 +899,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section
-      className="py-24 relative overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #FAEFD1 0%, #f5e8c8 100%)" }}
-    >
+    <Banner id="how-it-works" bg="linear-gradient(135deg, #FAEFD1 0%, #f5e8c8 100%)">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">Getting Started</p>
@@ -848,7 +924,7 @@ function HowItWorks() {
           ))}
         </div>
       </div>
-    </section>
+    </Banner>
   );
 }
 
@@ -881,163 +957,112 @@ const SHARED_FEATURES = [
   "Recommendations matched to your dog's temperament, size and how they cope indoors",
 ];
 
-const PLANS = [
-  {
-    name: "Monthly",
-    price: `£${MONTHLY_PRICE.toFixed(2)}`,
-    period: "per month",
-    description: "Cancel anytime.",
-    highlight: false,
-    badge: null,
-    saving: null,
-    features: [
-      ...SHARED_FEATURES.map((text) => ({ text, strong: false })),
-      { text: "Ask Mylo: 15 questions a day", strong: false },
-      { text: "Review rewards: earn points for discounts", strong: true, href: "/treats" },
-    ],
-  },
-  {
-    name: "Annual",
-    price: `£${ANNUAL_PRICE.toFixed(2)}`,
-    period: "per year",
-    description: `Best value: just £${(ANNUAL_PRICE / 12).toFixed(2)}/month.`,
-    highlight: true,
-    badge: `Save ${SAVE_PCT}%`,
-    saving: `~${MONTHS_FREE} months free`,
-    features: [
-      ...SHARED_FEATURES.map((text) => ({ text, strong: false })),
-      { text: "Ask Mylo: 60 questions a day", strong: true },
-      { text: "Review rewards: one claim per account", strong: true, href: "/treats" },
-    ],
-  },
-];
-
 function Pricing() {
   const downloadHref = useDownloadHref();
+  const [annual, setAnnual] = useState(true);
+  const monthlyEquiv = (ANNUAL_PRICE / 12).toFixed(2);
+  const tick = (
+    <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#4FA4A1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+    </svg>
+  );
+  // Billing pills: each owns a colour (Monthly rust, Annual teal). Active fills
+  // that colour with white text; the unused one is white with a hairline border.
+  const segBase = "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors";
+
   return (
     <section id="pricing" className="py-24 bg-white">
-      <div className="max-w-5xl mx-auto px-6">
-        <div className="text-center mb-12">
-          <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">Pricing</p>
-          <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a] mb-5">
-            Simple, transparent pricing
-          </h2>
-          <p className="text-lg text-[#585858] max-w-xl mx-auto">Browsing and reading are free. A subscription adds search, Ask Mylo and more, starting with a 14-day free trial you can cancel anytime before it renews.</p>
+      <div className="mx-auto max-w-5xl px-6">
+        <div className="mb-12 text-center">
+          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[#B74217]">Pricing</p>
+          <h2 className="mb-5 font-serif text-3xl text-[#1a1a1a] md:text-4xl lg:text-5xl">Simple, transparent pricing</h2>
+          <p className="mx-auto max-w-xl text-lg text-[#585858]">
+            Browsing and reading are free. A subscription adds search, Ask Mylo and more, starting with a 14-day free trial you can cancel anytime before it renews.
+          </p>
         </div>
 
-        {/* Free, and stays free */}
-        <div className="rounded-2xl bg-white border border-stone-100 shadow-sm shadow-stone-100 p-6 sm:p-8 mb-8">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#4FA4A1] mb-1">Free, and it stays free</p>
-          <p className="text-sm text-[#585858] mb-5">No account or subscription needed for any of this.</p>
-          <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
-            {FREE_FEATURES.map((text) => (
-              <li key={text} className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">
-                <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#4FA4A1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                </svg>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-[#585858] mt-5">New here? You get one free go at the premium features before they lock, so you can try before you subscribe. Your saved spots and your own reviews stay yours, always, even if you stop paying.</p>
+        <div className="grid items-stretch gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          {/* Always free */}
+          <div className="flex flex-col rounded-[24px] bg-white p-7 ring-1 ring-black/[0.07] shadow-[0_4px_20px_rgba(40,30,15,0.05)] sm:p-8">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#4FA4A1]">Always free</p>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-4xl font-bold text-[#1a1a1a]">£0</span>
+              <span className="text-sm text-[#585858]">no account needed</span>
+            </div>
+            <p className="mb-6 mt-1 text-sm text-[#585858]">Browse and read, forever. Your saved spots and your own reviews stay yours, always.</p>
+            <ul className="flex flex-1 flex-col gap-2.5">
+              {FREE_FEATURES.map((text) => (
+                <li key={text} className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<span>{text}</span></li>
+              ))}
+            </ul>
+            <a href="/discover" className="mt-6 rounded-full border border-[#EDE6D6] bg-white px-5 py-3 text-center text-sm font-bold text-[#1a1a1a] transition-colors hover:border-[#B74217]/40 hover:text-[#B74217]">
+              Browse now
+            </a>
+          </div>
+
+          {/* Premium */}
+          <div
+            className="relative flex flex-col rounded-[24px] p-7 ring-1 ring-black/[0.07] shadow-[0_12px_40px_rgba(40,30,15,0.10)] sm:p-8"
+            style={{ background: "linear-gradient(150deg, #FFFFFF 0%, #FCF7EF 48%, #F7F0E2 100%)" }}
+          >
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#B74217]">Premium</p>
+              <div className="inline-flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAnnual(false)}
+                  aria-pressed={!annual}
+                  className={`${segBase} ${!annual ? "bg-[#B74217] text-white shadow-sm shadow-[#B74217]/20" : "border border-[#E7DECB] bg-white text-[#B74217] hover:border-[#B74217]/50"}`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAnnual(true)}
+                  aria-pressed={annual}
+                  className={`${segBase} ${annual ? "bg-[#4FA4A1] text-white shadow-sm shadow-[#4FA4A1]/20" : "border border-[#E7DECB] bg-white text-[#2F6F6C] hover:border-[#4FA4A1]/50"}`}
+                >
+                  Annual · Save {SAVE_PCT}%
+                </button>
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-5xl font-bold text-[#1a1a1a]">£{annual ? monthlyEquiv : MONTHLY_PRICE.toFixed(2)}</span>
+              <span className="mb-1 text-sm text-[#585858]">/month{annual ? ", billed yearly" : ""}</span>
+            </div>
+            <p className="mb-5 mt-1.5 text-sm text-[#585858]">
+              {annual ? `£${ANNUAL_PRICE.toFixed(2)} a year, about ${MONTHS_FREE} months free` : "Billed monthly, cancel anytime"}
+            </p>
+            <ul className="flex flex-1 flex-col gap-2.5">
+              {SHARED_FEATURES.map((text) => (
+                <li key={text} className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<span>{text}</span></li>
+              ))}
+              <li className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<span className="font-bold">Ask Mylo: {annual ? "60" : "15"} questions a day</span></li>
+              <li className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<a href="/treats" className="font-bold underline decoration-dotted underline-offset-2 hover:text-[#B74217]">Review rewards: earn points toward discounts</a></li>
+            </ul>
+            <a href={downloadHref} className="mt-6 rounded-full bg-[#B74217] px-5 py-3.5 text-center text-sm font-bold text-white shadow-sm shadow-[#B74217]/20 transition-colors hover:bg-[#9d3814]">
+              Start 14-day free trial
+            </a>
+            <p className="mt-3 text-center text-xs text-[#8a857c]">Full access during the trial, cancel anytime</p>
+          </div>
         </div>
 
-        {/* Trial banner */}
-        <div className="rounded-2xl bg-[#FAEFD1] border border-[#B74217]/15 p-6 mb-8 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <div className="w-12 h-12 rounded-full bg-[#B74217] flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        {/* 14-day trial value-add banner */}
+        <div className="mt-6 flex flex-col items-center gap-4 rounded-[24px] bg-[#FBF5EC] p-5 text-center ring-1 ring-black/[0.07] sm:flex-row sm:p-6 sm:text-left">
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[#B74217]">
+            <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
           <div>
-            <p className="font-bold text-[#1a1a1a] text-base">14-day free trial, full access, every feature</p>
-            <p className="text-sm text-[#585858] mt-0.5">Pay nothing for 14 days. It becomes a paid plan when the trial ends, unless you cancel first. During the trial you get the full annual Ask Mylo allowance, so you can try BarkFind at its best.</p>
+            <p className="text-base font-bold text-[#1a1a1a]">14-day free trial, full access, every feature</p>
+            <p className="mt-0.5 text-sm text-[#585858]">Pay nothing for 14 days. It becomes a paid plan when the trial ends, unless you cancel first. During the trial you get the full annual Ask Mylo allowance, so you can try BarkFind at its best.</p>
           </div>
         </div>
 
-        {/* Plans */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-10">
-          {PLANS.map((plan) => (
-            <div
-              key={plan.name}
-              className={`rounded-2xl p-8 flex flex-col gap-6 relative transition-all ${
-                plan.highlight
-                  ? "bg-[#B74217] text-white shadow-2xl shadow-[#B74217]/30 md:scale-105"
-                  : "bg-white border border-stone-100 shadow-sm shadow-stone-100"
-              }`}
-            >
-              {plan.badge && (
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#4FA4A1] text-white text-xs font-bold whitespace-nowrap shadow-sm">
-                  {plan.badge}
-                </span>
-              )}
-              <div>
-                <p className={`text-xs font-bold uppercase tracking-widest mb-2 ${plan.highlight ? "text-white/60" : "text-[#585858]"}`}>
-                  {plan.name}
-                </p>
-                <div className="flex items-end gap-1 mb-1">
-                  <span className={`text-4xl font-serif font-bold ${plan.highlight ? "text-white" : "text-[#1a1a1a]"}`}>
-                    {plan.price}
-                  </span>
-                  <span className={`text-sm mb-1.5 ${plan.highlight ? "text-white/60" : "text-[#585858]"}`}>
-                    /{plan.period}
-                  </span>
-                </div>
-                <p className={`text-sm ${plan.highlight ? "text-white/75" : "text-[#585858]"}`}>
-                  {plan.description}
-                </p>
-                {plan.saving && (
-                  <span className={`inline-block mt-2 text-xs font-bold px-2.5 py-1 rounded-full ${plan.highlight ? "bg-white/20 text-white" : "bg-[#4FA4A1]/10 text-[#4FA4A1]"}`}>
-                    {plan.saving}
-                  </span>
-                )}
-              </div>
-
-              <ul className="flex flex-col gap-2.5 flex-1">
-                {plan.features.map((f) => (
-                  <li key={f.text} className="flex items-start gap-2.5 text-sm">
-                    <svg
-                      className={`w-4 h-4 mt-0.5 flex-shrink-0 ${plan.highlight ? "text-white" : "text-[#4FA4A1]"}`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                    {"href" in f && f.href ? (
-                      <a
-                        href={f.href}
-                        className={`underline decoration-dotted underline-offset-2 hover:opacity-80 ${f.strong ? "font-bold" : ""} ${plan.highlight ? "text-white/90" : "text-[#1a1a1a]"}`}
-                      >
-                        {f.text}
-                      </a>
-                    ) : (
-                      <span
-                        className={`${f.strong ? "font-bold" : ""} ${plan.highlight ? "text-white/90" : "text-[#1a1a1a]"}`}
-                      >
-                        {f.text}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-
-              <a
-                href={downloadHref}
-                className={`text-center px-5 py-3 rounded-full font-bold text-sm transition-all ${
-                  plan.highlight
-                    ? "bg-white text-[#B74217] hover:bg-[#333333] hover:text-white shadow-md"
-                    : "bg-[#B74217] text-white hover:bg-[#333333] shadow-sm shadow-[#B74217]/20"
-                }`}
-              >
-                Start free trial
-              </a>
-            </div>
-          ))}
-        </div>
-
-        <p className="text-center text-xs text-[#8a857c] max-w-2xl mx-auto">Ask Mylo: 60 questions a day on annual and during the trial, 15 a day on monthly, counted over a rolling 30 days rather than a calendar month. Fair-use limits apply. Your saved spots and your own reviews stay yours either way.</p>
-        <p className="text-center text-sm text-[#585858] mt-4">Prices apply in the app · 14-day free trial</p>
+        <p className="mx-auto mt-10 max-w-2xl text-center text-xs text-[#8a857c]">
+          Ask Mylo questions are counted over a rolling 30 days rather than a calendar month, and fair-use limits apply. Prices apply in the app.
+        </p>
       </div>
     </section>
   );
@@ -1068,7 +1093,7 @@ const TESTIMONIALS = [
 
 function Testimonials() {
   return (
-    <section className="py-24" style={{ background: "linear-gradient(135deg, #FAEFD1 0%, #f5e8c8 100%)" }}>
+    <Banner bg="linear-gradient(135deg, #FAEFD1 0%, #f5e8c8 100%)">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">From our beta testers</p>
@@ -1117,7 +1142,7 @@ function Testimonials() {
           ))}
         </div>
       </div>
-    </section>
+    </Banner>
   );
 }
 
@@ -1314,7 +1339,7 @@ export default function LandingPage() {
     jsonLd: [organizationSchema, softwareApplicationSchema, faqSchema(FAQ_ITEMS)],
   });
   return (
-    <div className="min-h-screen font-sans">
+    <div className="min-h-screen font-sans bg-white">
       <Nav />
       <Hero />
       <TrustBar />
