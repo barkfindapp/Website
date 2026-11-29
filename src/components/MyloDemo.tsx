@@ -196,6 +196,7 @@ export default function MyloDemo() {
 
   return (
     <div ref={rootRef} className="flex flex-col items-center gap-4">
+      <style>{`@keyframes myloTap{0%,58%,100%{transform:translateY(0)}72%{transform:translateY(5px)}84%{transform:translateY(0)}}`}</style>
       {/* Phone: light titanium iPhone frame, matching the app mockups elsewhere
           on the site (the "iPhone 16 Light" exports). */}
       {/* The real iPhone frame used across the site (public/media/hero-mockup.png),
@@ -320,28 +321,33 @@ export default function MyloDemo() {
 
                 {showPrompts && (
                   <div className="pt-0.5">
-                    <p className="mb-2 flex items-center gap-1.5 text-[11.5px] font-semibold text-[#888]">
+                    <p className="mb-2 flex items-center gap-1.5 text-[11.5px] font-bold text-[#B74217]">
                       <Ic d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0v6M12 8.5a1.5 1.5 0 0 1 3 0v3M15 9.5a1.5 1.5 0 0 1 3 0v4a5 5 0 0 1-5 5h-1.5a5 5 0 0 1-3.6-1.5l-3-3a1.6 1.6 0 0 1 2.3-2.2l1.3 1.2" size={13} />
-                      {asked.size === 0 ? "Tap a question to try it" : "Tap another to keep going"}
+                      {asked.size === 0 ? "Tap a question to try Mylo" : "Your turn, tap any question"}
                     </p>
                     <div className="flex flex-col gap-1.5">
-                      {remaining.map((idx, pos) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => ask(idx)}
-                          className="group relative flex items-center justify-between gap-2 rounded-xl border border-[#B74217]/30 bg-[#FAEFD1] px-3 py-2.5 text-left text-[13px] font-semibold text-[#B74217] shadow-[0_1px_2px_rgba(183,66,23,0.1)] transition hover:bg-[#FBF3DD] active:scale-[0.98]"
-                        >
-                          <span>{DEMOS[idx].q}</span>
-                          <Ic d="m9 18 6-6-6-6" size={15} />
-                          {pos === 0 && showTapCue && (
-                            <span className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5">
-                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B74217] opacity-60" />
-                              <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-[#B74217] ring-2 ring-white" />
-                            </span>
-                          )}
-                        </button>
-                      ))}
+                      {remaining.map((idx, pos) => {
+                        const cue = pos === 0 && showTapCue;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => ask(idx)}
+                            className={`group relative flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-[13px] font-semibold text-[#B74217] transition hover:bg-[#FBF3DD] active:scale-[0.97] ${cue ? "border-[#B74217]/60 bg-[#FBF1D8] shadow-[0_0_0_3px_rgba(183,66,23,0.14)]" : "border-[#B74217]/30 bg-[#FAEFD1] shadow-[0_1px_2px_rgba(183,66,23,0.1)]"}`}
+                          >
+                            <span>{DEMOS[idx].q}</span>
+                            <Ic d="m9 18 6-6-6-6" size={15} />
+                            {cue && (
+                              <span className="pointer-events-none absolute right-5 top-1/2 z-10 -translate-y-1/2">
+                                <span className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-[#B74217]/30" />
+                                <svg viewBox="0 0 24 24" className="relative h-[26px] w-[26px] text-[#2F2F2F] [animation:myloTap_1.5s_ease-in-out_infinite]" style={{ filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,.3))" }} fill="#fff" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+                                </svg>
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -375,7 +381,7 @@ export default function MyloDemo() {
       </div>
 
       <p className="text-center text-sm font-semibold text-[#585858]">
-        Try it, tap a question above. Real places from the BarkFind directory.
+        Go on, tap a question and Mylo answers. Real places from the BarkFind directory.
       </p>
     </div>
   );
