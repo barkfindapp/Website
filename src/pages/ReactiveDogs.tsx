@@ -1,7 +1,7 @@
 import PageShell, { Section, Bullets } from "../components/PageShell";
 import StoryBand from "../components/StoryBand";
-import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
-import { GooglePlayButton } from "../components/StoreButtons";
+import { ANDROID_LIVE } from "../data/launch";
+import { StoreButtons } from "../components/StoreButtons";
 import { useSeo, faqSchema, breadcrumbSchema, organizationSchema } from "../lib/seo";
 
 // Reactive-dogs pillar page: /reactive-dogs. A hand-authored hub, so it lives as
@@ -129,17 +129,7 @@ export default function ReactiveDogs() {
             </>,
           ]}
         />
-        <div className="flex flex-col sm:flex-row gap-3">
-          <a
-            href={APP_STORE_URL}
-            className="inline-flex items-center gap-2 w-fit px-5 py-2.5 rounded-full bg-[#B74217] text-white text-sm font-bold hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/30"
-          >
-            {ANDROID_LIVE ? "Get BarkFind" : "Get BarkFind on iPhone"}
-          </a>
-          {ANDROID_LIVE && (
-            <GooglePlayButton className="h-10 w-auto" />
-          )}
-        </div>
+        <StoreButtons size="h-11 w-auto" className="flex flex-col items-start gap-3 sm:flex-row sm:items-center" />
       </Section>
 
       <Section title="Secure dog fields, when your dog needs total space">
@@ -238,17 +228,7 @@ export default function ReactiveDogs() {
             Free to browse the map and read any place's policy. Premium adds search built around your dog.
             {ANDROID_LIVE ? " iPhone and Android, UK only." : " iPhone, UK only."}
           </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <a
-              href={APP_STORE_URL}
-              className="inline-flex items-center px-6 py-3 rounded-full bg-[#B74217] text-white text-sm font-bold hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/30"
-            >
-              Get BarkFind
-            </a>
-            {ANDROID_LIVE && (
-              <GooglePlayButton className="h-11 w-auto" />
-            )}
-          </div>
+          <StoreButtons size="h-11 w-auto" className="flex flex-col items-start gap-3 sm:flex-row sm:items-center" />
         </div>
       </section>
     </PageShell>

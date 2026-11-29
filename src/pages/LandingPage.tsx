@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useSeo, organizationSchema, softwareApplicationSchema, faqSchema } from "../lib/seo";
 import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
-import { GooglePlayButton } from "../components/StoreButtons";
+import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
+import SiteNav from "../components/SiteNav";
+import SiteFooter from "../components/SiteFooter";
 import { Lu, Paw, Chip, type CatKey } from "../components/chips";
 import { useIsAndroid, useDownloadHref } from "../lib/platform";
 import BonfireBanner from "../components/BonfireBanner"; // TEMPORARY: remove after 10 Nov 2026
@@ -12,144 +14,6 @@ import BonfireBanner from "../components/BonfireBanner"; // TEMPORARY: remove af
 // App Store first everywhere else. Returns the two nodes in render order.
 function ordered(android: boolean, ios: React.ReactNode, play: React.ReactNode) {
   return android ? [play, ios] : [ios, play];
-}
-
-// ─── Nav ─────────────────────────────────────────────────────────────────────
-
-type NavItem = { label: string; href: string; desc: string };
-type NavMenu = { id: string; label: string; items: NavItem[] };
-const NAV_MENUS: NavMenu[] = [
-  {
-    id: "product",
-    label: "Product",
-    items: [
-      { label: "Mylo AI", href: "/#mylo", desc: "The in-app guide that knows your dog" },
-      { label: "Features", href: "/#features", desc: "Everything BarkFind does" },
-      { label: "How it works", href: "/#how-it-works", desc: "Up and running in two minutes" },
-      { label: "Pricing", href: "/#pricing", desc: "Free to browse, simple plans" },
-    ],
-  },
-  {
-    id: "discover",
-    label: "Discover",
-    items: [
-      { label: "Town guides", href: "/dog-friendly", desc: "Dog-friendly places, town by town" },
-      { label: "For reactive dogs", href: "/reactive-dogs", desc: "Places with space and calm corners" },
-      { label: "News", href: "/news", desc: "Dog-friendly news and changes" },
-      { label: "All of Discover", href: "/discover", desc: "Guides, news and more" },
-    ],
-  },
-  {
-    id: "more",
-    label: "More",
-    items: [
-      { label: "Treats", href: "/treats", desc: "Earn rewards for honest reviews" },
-      { label: "For business", href: "/business", desc: "Claim and manage your venue" },
-      { label: "Creators", href: "/creators", desc: "Partner with BarkFind" },
-      { label: "Support", href: "/support", desc: "Help, contact and FAQs" },
-    ],
-  },
-];
-
-function Nav() {
-  const [open, setOpen] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const downloadHref = useDownloadHref();
-  // Close the mega panel on a short delay so the pointer can travel from the
-  // trigger across the gap into the panel without it vanishing.
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
-  const openMenu = (id: string) => {
-    clearTimeout(closeTimer.current);
-    setOpen(id);
-  };
-  const cancelClose = () => clearTimeout(closeTimer.current);
-  const scheduleClose = () => {
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setOpen(null), 160);
-  };
-
-  return (
-    <header className="sticky top-0 z-50 px-3 sm:px-5 lg:px-8 pt-3">
-      <div
-        className="relative mx-auto flex h-14 max-w-[1180px] items-center justify-between rounded-full bg-white/85 pl-5 pr-3 shadow-[0_8px_30px_rgba(40,30,15,0.10)] ring-1 ring-black/[0.06] backdrop-blur-md"
-        onMouseLeave={scheduleClose}
-      >
-        <a href="/" className="flex flex-shrink-0 items-center">
-          <img src="/barkfind-logo-rust.png" alt="BarkFind" className="h-7" />
-        </a>
-
-        {/* Desktop nav with mega dropdowns */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {NAV_MENUS.map((menu) => (
-            <div key={menu.id} className="static" onMouseEnter={() => openMenu(menu.id)}>
-              <button
-                type="button"
-                onClick={() => setOpen(open === menu.id ? null : menu.id)}
-                aria-expanded={open === menu.id}
-                className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${open === menu.id ? "bg-[#F5E6DE] text-[#B74217]" : "text-[#585858] hover:text-[#B74217]"}`}
-              >
-                {menu.label}
-                <svg className={`h-3.5 w-3.5 transition-transform ${open === menu.id ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-              </button>
-            </div>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <a href={downloadHref} className="hidden rounded-full bg-[#B74217] px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#B74217]/30 transition-colors hover:bg-[#9d3814] md:inline-flex">
-            Start free trial
-          </a>
-          <button
-            className="rounded-full p-2 text-[#212121] md:hidden"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-          >
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d={mobileOpen ? "M6 18 18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
-            </svg>
-          </button>
-        </div>
-
-        {/* Mega panel */}
-        {open && (
-          <div
-            className="absolute left-1/2 top-full hidden w-[560px] max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-3 md:block"
-            onMouseEnter={cancelClose}
-            onMouseLeave={scheduleClose}
-          >
-            <div className="rounded-[22px] bg-white p-3 shadow-[0_16px_40px_rgba(40,30,15,0.16)] ring-1 ring-black/[0.07]">
-              <div className="grid grid-cols-2 gap-1">
-                {NAV_MENUS.find((m) => m.id === open)!.items.map((it) => (
-                  <a key={it.href} href={it.href} className="group/item rounded-2xl p-3 transition-colors hover:bg-[#FBF5EC]" onClick={() => setOpen(null)}>
-                    <p className="text-sm font-bold text-[#1a1a1a] group-hover/item:text-[#B74217]">{it.label}</p>
-                    <p className="mt-0.5 text-xs leading-snug text-[#6b6b6b]">{it.desc}</p>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="mx-auto mt-2 max-w-[1180px] rounded-[22px] bg-white p-4 shadow-[0_16px_40px_rgba(40,30,15,0.16)] ring-1 ring-black/[0.07] md:hidden">
-          {NAV_MENUS.map((menu) => (
-            <div key={menu.id} className="mb-3">
-              <p className="mb-1 px-1 text-xs font-bold uppercase tracking-widest text-[#B74217]">{menu.label}</p>
-              <div className="grid grid-cols-2 gap-1">
-                {menu.items.map((it) => (
-                  <a key={it.href} href={it.href} onClick={() => setMobileOpen(false)} className="rounded-xl px-2 py-1.5 text-sm font-semibold text-[#585858]">{it.label}</a>
-                ))}
-              </div>
-            </div>
-          ))}
-          <a href="/discover" onClick={() => setMobileOpen(false)} className="block px-1 py-1.5 text-sm font-semibold text-[#585858]">Discover</a>
-          <a href={downloadHref} onClick={() => setMobileOpen(false)} className="mt-2 block rounded-full bg-[#B74217] px-5 py-2.5 text-center text-sm font-bold text-white">Start free trial</a>
-        </div>
-      )}
-    </header>
-  );
 }
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
@@ -1209,33 +1073,22 @@ function FAQ() {
 // ─── Download CTA ─────────────────────────────────────────────────────────────
 
 function DownloadCTA() {
-  const android = useIsAndroid();
-  const appStoreBadge = (
-    <a key="ios" href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity">
-      <img src="/app-store-badge.svg" alt="Download on the App Store" className="h-[52px] w-auto" />
-    </a>
-  );
-  const playButton = (
-    <GooglePlayButton key="play" className="h-[52px] w-auto" />
-  );
-
   return (
-    <section
-      id="download"
-      className="relative py-28 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #B74217 0%, #9a3512 100%)" }}
-    >
-      {/* Decorative circles */}
-      <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)" }} />
-      <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #F5F1E9 0%, transparent 70%)" }} />
+    <section id="download" className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
+      <div
+        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-24 md:py-28"
+        style={{ background: "linear-gradient(135deg, #B74217 0%, #9a3512 100%)" }}
+      >
+        {/* Decorative circles */}
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)" }} />
+        <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #F5F1E9 0%, transparent 70%)" }} />
 
-      <div className="relative max-w-2xl mx-auto px-6 text-center">
-        <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-5">Get BarkFind</h2>
-        <p className="text-white/80 text-lg mb-8 leading-relaxed">
-          Download BarkFind free and start a 14-day free trial.
-        </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          {ANDROID_LIVE ? ordered(android, appStoreBadge, playButton) : appStoreBadge}
+        <div className="relative max-w-2xl mx-auto px-6 text-center">
+          <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-5">Get BarkFind</h2>
+          <p className="text-white/85 text-lg mb-9 leading-relaxed">
+            The map that knows your dog. Find places that genuinely suit them, not just places that tolerate dogs.
+          </p>
+          <StoreButtons className="flex flex-col sm:flex-row items-center justify-center gap-4" />
         </div>
       </div>
     </section>
@@ -1243,67 +1096,6 @@ function DownloadCTA() {
 }
 
 // ─── Footer ───────────────────────────────────────────────────────────────────
-
-function Footer() {
-  return (
-    <footer className="bg-[#1a1a1a] text-white/50 py-14">
-      <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
-        <div className="flex flex-col items-center md:items-start gap-4">
-          <img src="/barkfind-logo-white.png" alt="BarkFind" className="h-7 opacity-80" />
-        </div>
-
-        <nav className="flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm">
-          <a href="#features" className="hover:text-white transition-colors">Features</a>
-          <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
-          <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
-          <a href="/treats" className="hover:text-white transition-colors">Treats</a>
-          <a href="/discover" className="hover:text-white transition-colors">Discover</a>
-          <a href="/reactive-dogs" className="hover:text-white transition-colors">Reactive dogs</a>
-          <a href="/business" className="hover:text-white transition-colors">For Businesses</a>
-          <a href="/support" className="hover:text-white transition-colors">Support</a>
-          <a href="/privacy" className="hover:text-white transition-colors">Privacy</a>
-          <a href="/terms" className="hover:text-white transition-colors">Terms</a>
-          <a href="mailto:info@barkfind.com" className="hover:text-white transition-colors">Contact</a>
-        </nav>
-
-        <div className="flex items-center gap-4">
-          <a
-            href="https://www.instagram.com/barkfind"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors"
-            aria-label="Instagram"
-          >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
-            </svg>
-          </a>
-          <a
-            href="https://www.tiktok.com/@barkfindapp"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors"
-            aria-label="TikTok"
-          >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
-            </svg>
-          </a>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-6 mt-10 pt-6 border-t border-white/10 flex flex-col-reverse sm:flex-row items-center justify-between gap-6">
-        <p className="text-xs text-center sm:text-left">© {new Date().getFullYear()} BarkFind. All rights reserved.</p>
-        <div className="flex items-center gap-3">
-          <a href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity">
-            <img src="/app-store-badge.svg" alt="Download on the App Store" className="h-10 w-auto" />
-          </a>
-          {ANDROID_LIVE && <GooglePlayButton className="h-10 w-auto" />}
-        </div>
-      </div>
-    </footer>
-  );
-}
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -1340,7 +1132,7 @@ export default function LandingPage() {
   });
   return (
     <div className="min-h-screen font-sans bg-white">
-      <Nav />
+      <SiteNav />
       <Hero />
       <TrustBar />
       <NearbyPlaces />
@@ -1353,7 +1145,7 @@ export default function LandingPage() {
       <Rewards />
       <FAQ />
       <DownloadCTA />
-      <Footer />
+      <SiteFooter />
       <BonfireBanner /> {/* TEMPORARY: seasonal, self-hides after 10 Nov 2026 */}
     </div>
   );

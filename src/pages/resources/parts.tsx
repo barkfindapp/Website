@@ -1,5 +1,5 @@
 import { ANDROID_LIVE, LAUNCHED } from "../../data/launch";
-import { useDownloadHref } from "../../lib/platform";
+import { StoreButtons } from "../../components/StoreButtons";
 import { useVenuePhotoFit } from "../../lib/venuePhoto";
 import { useState } from "react";
 import { dateParts, formatDate, type EventItem, type Guide, type GuidePhoto, type NewsPost, type PlaceTeaser } from "./data";
@@ -40,9 +40,6 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 // The website is free reading; the app adds search, Mylo and recommendations, so
 // this says what the app adds rather than suggesting the two are the same thing.
 export function DownloadCta({ placeCount }: { placeCount?: number }) {
-  const downloadHref = useDownloadHref();
-  const href = LAUNCHED ? downloadHref : "/#download";
-  const label = LAUNCHED ? "Download BarkFind" : "Get early access";
   const note = LAUNCHED
     ? ANDROID_LIVE
       ? "Free to download on iPhone and Android."
@@ -58,12 +55,16 @@ export function DownloadCta({ placeCount }: { placeCount?: number }) {
       <p className="text-[#444] leading-relaxed max-w-xl">
         {adds} {note}
       </p>
-      <a
-        href={href}
-        className="mt-5 inline-flex items-center px-6 py-3 rounded-full bg-[#B74217] text-white font-bold hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/30"
-      >
-        {label}
-      </a>
+      {LAUNCHED ? (
+        <StoreButtons size="h-11 w-auto" className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center" />
+      ) : (
+        <a
+          href="/#download"
+          className="mt-5 inline-flex items-center px-6 py-3 rounded-full bg-[#B74217] text-white font-bold hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/30"
+        >
+          Get early access
+        </a>
+      )}
     </aside>
   );
 }
