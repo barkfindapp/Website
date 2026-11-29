@@ -20,6 +20,7 @@ type Place = {
   google: number;
   dist: string; // illustrative, like any "near me" result
   amenities: string[];
+  rule?: string; // a council/seasonal dog rule, shown as a teal pill (beaches)
 };
 
 type Demo = { q: string; a: string; influence?: string; place: Place };
@@ -52,6 +53,15 @@ const DEMOS: Demo[] = [
       name: "The Boathouse Uphill",
       img: "https://static.wixstatic.com/media/c9a67c_41075a480803456c9f6f2e40902f1d16~mv2.jpg/v1/fit/w_360,h_360,al_c/c9a67c_41075a480803456c9f6f2e40902f1d16~mv2.jpg",
       bf: 4.4, google: 4.5, dist: "0.6 mi", amenities: ["Dog menu", "Puppuccinos", "Water bowls"],
+    },
+  },
+  {
+    q: "A dog-friendly beach my dog can run on",
+    a: "Chapel Porth is a dramatic National Trust cove with a car park right by the sand. Dogs are welcome, just mind the seasonal ban: no dogs 10 to 6 through July and August, so go early or late those months.",
+    place: {
+      name: "Chapel Porth Beach",
+      img: "https://nt.global.ssl.fastly.net/binaries/content/gallery/website/national/regions/cornwall/places/chapel-porth/library/autumn/walkers-chapel-porth-cornwall-1592738.jpg?auto=webp&width=480&crop=16:9",
+      google: 4.8, dist: "2.1 mi", amenities: ["Car park"], rule: "No dogs 10–6, Jul & Aug",
     },
   },
 ];
@@ -214,7 +224,9 @@ export default function MyloDemo() {
           className="absolute flex flex-col overflow-hidden bg-white font-sans text-[#212121]"
           style={{ left: "3.9%", right: "3.9%", top: "1.55%", bottom: "1.55%", borderRadius: "11% / 5.3%" }}
         >
-          <div className="relative flex h-full flex-col">
+          {/* Render the screen 11% larger, then scale to 0.9, so everything is
+              ~10% smaller and more of the chat fits on screen. */}
+          <div className="relative flex flex-col" style={{ width: "111.112%", height: "111.112%", transform: "scale(0.9)", transformOrigin: "top left" }}>
             {/* Dynamic island */}
             <div className="absolute left-1/2 top-[11px] z-10 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black" />
             {/* status bar */}
@@ -316,6 +328,7 @@ export default function MyloDemo() {
                             <span className="ml-auto flex items-center gap-1 whitespace-nowrap text-[12px] text-[#595959]"><Ic d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0ZM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" size={12} />{p.dist}</span>
                           </div>
                           <div className="flex gap-1.5 overflow-hidden">
+                            {p.rule && <span className="flex-shrink-0 whitespace-nowrap rounded-full bg-[#E6F2F1] px-2 py-1 text-[11px] font-bold text-[#2c6f6c]">{p.rule}</span>}
                             {p.amenities.map((a) => <span key={a} className="flex-shrink-0 whitespace-nowrap rounded-full bg-[#EEE] px-2 py-1 text-[11px] font-medium text-[#595959]">{a}</span>)}
                           </div>
                         </div>

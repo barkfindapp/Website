@@ -340,14 +340,6 @@ const MYLO_POINTS = [
   },
 ];
 
-function MyloAvatar({ className = "" }: { className?: string }) {
-  return (
-    <div className={`rounded-full bg-[#B74217] flex items-center justify-center ${className}`}>
-      <img src="/barkfind-paw-logo.png" alt="" className="w-1/2 h-1/2 brightness-0 invert" />
-    </div>
-  );
-}
-
 function Mylo() {
   return (
     <Banner id="mylo" bg="linear-gradient(150deg, #FFFFFF 0%, #FBF5EC 46%, #F2E9D6 100%)">
@@ -361,10 +353,7 @@ function Mylo() {
             <div className="mb-5 flex justify-center lg:justify-start">
               <Chip label="New · AI Assistant" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
             </div>
-            <div className="mb-4 flex items-center justify-center gap-3 lg:justify-start">
-              <MyloAvatar className="w-11 h-11" />
-              <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a]">Meet Mylo</h2>
-            </div>
+            <h2 className="mb-4 font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a]">Meet Mylo</h2>
             <p className="mx-auto max-w-xl text-lg text-[#585858] leading-relaxed lg:mx-0">
               Mylo turns <span className="font-semibold text-[#1a1a1a]">“where can I take my dog?”</span> into a simple conversation, and answers it with real, dog-owner-rated places.
             </p>
