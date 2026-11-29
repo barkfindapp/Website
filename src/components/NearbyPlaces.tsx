@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useVenuePhotoFit } from "../lib/venuePhoto";
 import { geocodeUK, suggestUK, type GeoPoint, type Suggestion } from "../lib/geocode";
+import { MiniChip, TagIcon } from "./chips";
 
 const SAVED_LOC = "bf_nearby_loc";
 
@@ -68,20 +69,21 @@ function Card({ place }: { place: Place }) {
         <p className="truncate text-[16px] font-extrabold text-[#1a1a1a]">{place.name}</p>
         {meta && <p className="mt-0.5 truncate text-sm text-[#6b6b6b]">{meta}</p>}
         {place.reactiveFriendly && (
-          <span className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E2F0EF] px-2.5 py-1 text-[12px] font-bold text-[#2F6F6C]">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3F8C89]" />
-            Good for a reactive dog
-          </span>
+          <div className="mt-2.5">
+            <MiniChip label="Good for a reactive dog" cat="teal" icon={TagIcon.reactive} />
+          </div>
         )}
         {(place.policy || place.amenities.length > 0) && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {place.policy && (
-              <span className={`rounded-full border px-[11px] py-1 text-xs font-bold ${welcome ? "border-[#96BD99]/50 bg-[#EEF5EE] text-[#3f6b44]" : "border-[#EDE6D6] bg-[#F5F1E9] text-[#1a1a1a]"}`}>
-                {place.policy.label}
-              </span>
+              <MiniChip
+                label={place.policy.label}
+                cat={welcome ? "nature" : "rust"}
+                icon={welcome ? TagIcon.welcome : TagIcon.restricted}
+              />
             )}
             {place.amenities.slice(0, 2).map((a) => (
-              <span key={a} className="rounded-full border border-[#EDE6D6] bg-[#F5F1E9] px-[11px] py-1 text-xs font-bold text-[#1a1a1a]">{a}</span>
+              <MiniChip key={a} label={a} cat="ink" />
             ))}
           </div>
         )}

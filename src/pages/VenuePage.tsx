@@ -78,11 +78,8 @@ function PlacePhoto({ place }: { place: Place }) {
 }
 
 function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "welcome" | "plain" }) {
-  const cls =
-    tone === "welcome"
-      ? "border-[#96BD99]/50 bg-[#EEF5EE] text-[#3f6b44]"
-      : "border-[#EDE6D6] bg-[#F5F1E9] text-[#1a1a1a]";
-  return <span className={`rounded-full border px-3 py-1 text-sm font-bold ${cls}`}>{children}</span>;
+  const cls = tone === "welcome" ? "bg-[#E3EFDF] text-[#3F6B44]" : "bg-[#E7E4E0] text-[#2F291E]";
+  return <span className={`rounded-full px-3 py-1 text-sm font-bold ${cls}`}>{children}</span>;
 }
 
 function Content({ place }: { place: Place }) {
