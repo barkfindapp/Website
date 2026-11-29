@@ -3,6 +3,7 @@ import { useSeo, organizationSchema, softwareApplicationSchema, faqSchema } from
 import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
+import MyloDemo from "../components/MyloDemo";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 import { Lu, Paw, Chip, type CatKey } from "../components/chips";
@@ -254,12 +255,6 @@ function AppShowcase() {
 
 // ─── Mylo AI Section ──────────────────────────────────────────────────────────
 
-const MYLO_SHOTS = [
-  { image: "/media/mylo-1.png", caption: "Tell Mylo what you're after" },
-  { image: "/media/mylo-2.png", caption: "Mylo sniffs out the best matches" },
-  { image: "/media/mylo-3.png", caption: "Straight to a real, rated place" },
-];
-
 const MYLO_POINTS = [
   {
     title: "Talk to it like a friend, not a search box",
@@ -299,61 +294,10 @@ const MYLO_POINTS = [
   },
 ];
 
-const MYLO_PROMPTS = [
-  "Find a calm café where my anxious rescue can settle, with water and space away from the door.",
-  "Somewhere my spaniel can run off-lead near me.",
-  "A lively pub with a beer garden that's cool with dogs inside too.",
-  "Dog-friendly brunch, not too pricey.",
-];
-
 function MyloAvatar({ className = "" }: { className?: string }) {
   return (
     <div className={`rounded-full bg-[#B74217] flex items-center justify-center ${className}`}>
       <img src="/barkfind-paw-logo.png" alt="" className="w-1/2 h-1/2 brightness-0 invert" />
-    </div>
-  );
-}
-
-function MyloCarousel() {
-  const [idx, setIdx] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setIdx((i) => (i + 1) % MYLO_SHOTS.length), 4500);
-    return () => clearInterval(t);
-  }, []);
-
-  return (
-    <div className="flex-shrink-0 flex flex-col items-center gap-5">
-      <div className="relative">
-        <div className="relative w-64 sm:w-72" style={{ aspectRatio: "1570 / 2932" }}>
-          {MYLO_SHOTS.map((shot, i) => (
-            <img
-              key={shot.image}
-              src={shot.image}
-              alt={shot.caption}
-              className="absolute inset-0 w-full h-full object-contain drop-shadow-2xl transition-opacity duration-700"
-              style={{ opacity: i === idx ? 1 : 0 }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Caption + dots */}
-      <div className="flex flex-col items-center gap-3 relative z-10">
-        <p className="text-sm font-semibold text-[#585858] min-h-[20px] text-center">
-          {MYLO_SHOTS[idx].caption}
-        </p>
-        <div className="flex gap-2">
-          {MYLO_SHOTS.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setIdx(i)}
-              aria-label={`Show screenshot ${i + 1}`}
-              className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-[#B74217]" : "w-2 bg-[#B74217]/25"}`}
-            />
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
@@ -378,14 +322,14 @@ function Mylo() {
         </div>
 
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
-          {/* Carousel */}
+          {/* Interactive in-phone Ask Mylo demo */}
           <div className="flex-1 flex justify-center w-full">
-            <MyloCarousel />
+            <MyloDemo />
           </div>
 
           {/* Copy */}
           <div className="flex-1 w-full">
-            <div className="flex flex-col gap-5 mb-8">
+            <div className="flex flex-col gap-5">
               {MYLO_POINTS.map((p) => (
                 <div key={p.title} className="flex gap-4">
                   <div className="w-10 h-10 rounded-full bg-[#B74217] shadow-sm flex items-center justify-center text-white flex-shrink-0">
@@ -397,19 +341,6 @@ function Mylo() {
                   </div>
                 </div>
               ))}
-            </div>
-
-            {/* Example prompts */}
-            <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-5 border border-[#B74217]/10">
-              <p className="text-xs font-bold text-[#585858] uppercase tracking-widest mb-3">Try saying things like…</p>
-              <div className="flex flex-col gap-2">
-                {MYLO_PROMPTS.map((prompt) => (
-                  <div key={prompt} className="flex items-start gap-2.5 bg-[#FAEFD1] rounded-xl px-3.5 py-2.5">
-                    <MyloAvatar className="w-5 h-5 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm text-[#1a1a1a] italic leading-snug">“{prompt}”</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>
