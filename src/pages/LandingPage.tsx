@@ -1054,7 +1054,7 @@ function DownloadCTA() {
   return (
     <section id="download" className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
       <div
-        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-24 md:py-28"
+        className="relative flex flex-col justify-center overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-24 md:py-28"
         style={{ background: "linear-gradient(135deg, #B74217 0%, #9a3512 100%)" }}
       >
         {/* Decorative circles */}
