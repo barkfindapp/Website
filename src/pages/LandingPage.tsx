@@ -25,7 +25,7 @@ function Banner({ bg, id, children }: { bg: string; id?: string; children: React
   return (
     <section id={id} className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
       <div
-        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-20 md:py-24"
+        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-12 md:py-24"
         style={{ background: bg }}
       >
         {children}
@@ -42,7 +42,7 @@ function Hero() {
         className="relative overflow-hidden rounded-b-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px]"
         style={{ background: "linear-gradient(150deg, #FFFFFF 0%, #FBF5EC 46%, #F2E9D6 100%)" }}
       >
-      <div className="relative max-w-6xl mx-auto px-6 py-20 md:py-32 flex flex-col md:flex-row items-center gap-14">
+      <div className="relative max-w-6xl mx-auto px-6 pt-20 pb-12 md:py-32 flex flex-col md:flex-row items-center gap-10 md:gap-14">
         <div className="flex-1 text-center md:text-left">
           <div className="mb-7 flex justify-center md:justify-start">
             <Chip label="14-day free trial" cat="rust" selected icon={<Lu><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></Lu>} />
@@ -249,7 +249,7 @@ function AppShowcase() {
   const mask = `linear-gradient(to right, ${maskStops.join(", ")})`;
 
   return (
-    <section className="pt-10 md:pt-12 pb-24 bg-white overflow-hidden">
+    <section className="pt-6 md:pt-12 pb-14 md:pb-24 bg-white overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="text-center md:text-left">
@@ -278,7 +278,7 @@ function AppShowcase() {
           between them are plain white; the edge colours match so the row still
           reads as one continuous gradient. */}
       <div className="mx-auto max-w-6xl">
-        <div ref={scroller} style={{ maskImage: mask, WebkitMaskImage: mask }} className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 py-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={scroller} style={{ maskImage: mask, WebkitMaskImage: mask }} className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 py-6 md:py-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {SCREENS.map((screen, i) => (
             <div
               key={screen.id}
@@ -527,7 +527,7 @@ function Features() {
   const scroller = useRef<HTMLDivElement>(null);
   useSwipeNudge(scroller);
   return (
-    <section id="features" className="py-24 bg-white">
+    <section id="features" className="py-14 md:py-24 bg-white">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">Why BarkFind</p>
@@ -813,7 +813,7 @@ function Pricing() {
   const segBase = "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors";
 
   return (
-    <section id="pricing" className="py-24 bg-white">
+    <section id="pricing" className="py-14 md:py-24 bg-white">
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-12 text-center">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[#B74217]">Pricing</p>
@@ -1006,7 +1006,7 @@ function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="py-24 bg-white">
+    <section id="faq" className="py-14 md:py-24 bg-white">
       <div className="max-w-3xl mx-auto px-6">
         <div className="text-center mb-16">
           <p className="text-sm font-bold text-[#B74217] uppercase tracking-widest mb-3">FAQ</p>
@@ -1054,7 +1054,7 @@ function DownloadCTA() {
   return (
     <section id="download" className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
       <div
-        className="relative flex flex-col justify-center overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-24 md:py-28"
+        className="relative flex flex-col justify-center overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-16 md:py-28"
         style={{ background: "linear-gradient(135deg, #B74217 0%, #9a3512 100%)" }}
       >
         {/* Decorative circles */}
