@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useVenuePhotoFit } from "../lib/venuePhoto";
-import { geocodeUK, type GeoPoint } from "../lib/geocode";
+import { geocodeUK, suggestUK, type GeoPoint, type Suggestion } from "../lib/geocode";
 
 const SAVED_LOC = "bf_nearby_loc";
 
@@ -109,7 +109,11 @@ export default function NearbyPlaces() {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [sugs, setSugs] = useState<Suggestion[]>([]);
+  const [highlight, setHighlight] = useState(-1);
   const scroller = useRef<HTMLDivElement>(null);
+  const debounce = useRef<ReturnType<typeof setTimeout>>();
+  const reqSeq = useRef(0);
 
   // Fetch the carousel for a chosen location, or the IP-geo default when null.
   const load = (point: GeoPoint | null, live = () => true) => {
@@ -155,6 +159,8 @@ export default function NearbyPlaces() {
 
   const apply = (point: GeoPoint | null) => {
     setErr("");
+    setSugs([]);
+    setHighlight(-1);
     setLoc(point);
     try {
       if (point) localStorage.setItem(SAVED_LOC, JSON.stringify(point));
@@ -182,10 +188,42 @@ export default function NearbyPlaces() {
     );
   };
 
+  const closeSugs = () => {
+    setSugs([]);
+    setHighlight(-1);
+  };
+
+  const pick = (s: Suggestion) => {
+    setQuery("");
+    closeSugs();
+    apply(s);
+  };
+
+  // Debounced live suggestions as the visitor types.
+  const onType = (v: string) => {
+    setQuery(v);
+    setErr("");
+    setHighlight(-1);
+    if (debounce.current) clearTimeout(debounce.current);
+    const q = v.trim();
+    if (q.length < 2) {
+      setSugs([]);
+      return;
+    }
+    debounce.current = setTimeout(async () => {
+      const seq = ++reqSeq.current;
+      const list = await suggestUK(q);
+      if (seq === reqSeq.current) setSugs(list);
+    }, 220);
+  };
+
   const onSearch = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    if (highlight >= 0 && sugs[highlight]) return pick(sugs[highlight]);
+    if (sugs[0]) return pick(sugs[0]);
     const q = query.trim();
-    if (!q || busy) return;
+    if (!q) return;
     setBusy(true);
     setErr("");
     const point = await geocodeUK(q);
@@ -196,6 +234,18 @@ export default function NearbyPlaces() {
     }
     setQuery("");
     apply(point);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown" && sugs.length) {
+      e.preventDefault();
+      setHighlight((h) => (h + 1) % sugs.length);
+    } else if (e.key === "ArrowUp" && sugs.length) {
+      e.preventDefault();
+      setHighlight((h) => (h <= 0 ? sugs.length - 1 : h - 1));
+    } else if (e.key === "Escape") {
+      closeSugs();
+    }
   };
 
   // Only the plain IP-geo view with nothing to show is hidden entirely; once a
@@ -234,14 +284,42 @@ export default function NearbyPlaces() {
             Use my location
           </button>
           <form onSubmit={onSearch} className="flex items-center gap-2">
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Town or postcode"
-              aria-label="Town or postcode"
-              className="w-40 rounded-full border border-[#EDE6D6] bg-white px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9a948a] focus:border-[#B74217]/40 focus:outline-none sm:w-48"
-            />
-            <button type="submit" disabled={busy || !query.trim()} className="rounded-full bg-[#B74217] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#9d3814] disabled:opacity-50">
+            <div className="relative">
+              <input
+                value={query}
+                onChange={(e) => onType(e.target.value)}
+                onKeyDown={onKeyDown}
+                onBlur={() => setTimeout(closeSugs, 150)}
+                placeholder="Town or postcode"
+                aria-label="Town or postcode"
+                autoComplete="off"
+                role="combobox"
+                aria-expanded={sugs.length > 0}
+                aria-controls="nearby-suggestions"
+                className="w-44 rounded-full border border-[#EDE6D6] bg-white px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9a948a] focus:border-[#B74217]/40 focus:outline-none sm:w-56"
+              />
+              {sugs.length > 0 && (
+                <ul id="nearby-suggestions" role="listbox" className="absolute left-0 top-[calc(100%+6px)] z-20 w-[260px] overflow-hidden rounded-2xl border border-[#EDE6D6] bg-white py-1 shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
+                  {sugs.map((s, i) => (
+                    <li key={`${s.label}-${s.lat}-${i}`} role="option" aria-selected={i === highlight}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          pick(s);
+                        }}
+                        onMouseEnter={() => setHighlight(i)}
+                        className={`flex w-full flex-col items-start px-4 py-2 text-left ${i === highlight ? "bg-[#FAF6EC]" : ""}`}
+                      >
+                        <span className="text-sm font-semibold text-[#1a1a1a]">{s.label}</span>
+                        {s.sub && <span className="text-xs text-[#6b6b6b]">{s.sub}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <button type="submit" disabled={busy} className="rounded-full bg-[#B74217] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#9d3814] disabled:opacity-50">
               Go
             </button>
           </form>
