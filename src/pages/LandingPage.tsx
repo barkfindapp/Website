@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSeo, organizationSchema, softwareApplicationSchema, faqSchema } from "../lib/seo";
 import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
-import { GooglePlayButton } from "../components/StoreButtons";
+import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
@@ -1073,48 +1073,22 @@ function FAQ() {
 // ─── Download CTA ─────────────────────────────────────────────────────────────
 
 function DownloadCTA() {
-  const android = useIsAndroid();
-  const appStoreBadge = (
-    <a key="ios" href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity">
-      <img src="/app-store-badge.svg" alt="Download on the App Store" className="h-[52px] w-auto" />
-    </a>
-  );
-  const playButton = (
-    <GooglePlayButton key="play" className="h-[52px] w-auto" />
-  );
-
   return (
-    <section
-      id="download"
-      className="relative py-28 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #B74217 0%, #9a3512 100%)" }}
-    >
-      {/* Decorative circles */}
-      <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)" }} />
-      <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #F5F1E9 0%, transparent 70%)" }} />
+    <section id="download" className="px-3 sm:px-5 lg:px-8 py-3 md:py-5">
+      <div
+        className="relative overflow-hidden rounded-[32px] ring-1 ring-black/[0.07] mx-auto max-w-[1760px] py-24 md:py-28"
+        style={{ background: "linear-gradient(135deg, #B74217 0%, #9a3512 100%)" }}
+      >
+        {/* Decorative circles */}
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)" }} />
+        <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #F5F1E9 0%, transparent 70%)" }} />
 
-      <div className="relative max-w-2xl mx-auto px-6 text-center">
-        <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-5">Get BarkFind</h2>
-        <p className="text-white/85 text-lg mb-7 leading-relaxed">
-          The map that knows your dog. Find places that genuinely suit them, not just places that tolerate dogs.
-        </p>
-        <ul className="mb-9 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
-          {[
-            "45,000+ dog-friendly places on one map",
-            "Matched to your dog's temperament",
-            "Ask Mylo when you're not sure",
-            "Free to browse, 14-day free trial",
-          ].map((b) => (
-            <li key={b} className="inline-flex items-center gap-2 text-[15px] font-semibold text-white/90">
-              <span className="grid h-5 w-5 flex-shrink-0 place-items-center rounded-full bg-white/15 text-white">
-                <Lu size={13}><path d="M5 13l4 4L19 7" /></Lu>
-              </span>
-              {b}
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          {ANDROID_LIVE ? ordered(android, appStoreBadge, playButton) : appStoreBadge}
+        <div className="relative max-w-2xl mx-auto px-6 text-center">
+          <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-5">Get BarkFind</h2>
+          <p className="text-white/85 text-lg mb-9 leading-relaxed">
+            The map that knows your dog. Find places that genuinely suit them, not just places that tolerate dogs.
+          </p>
+          <StoreButtons className="flex flex-col sm:flex-row items-center justify-center gap-4" />
         </div>
       </div>
     </section>
