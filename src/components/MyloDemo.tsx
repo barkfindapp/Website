@@ -196,18 +196,18 @@ export default function MyloDemo() {
       {/* Phone: light titanium iPhone frame, matching the app mockups elsewhere
           on the site (the "iPhone 16 Light" exports). */}
       <div
-        className="relative w-[344px] max-w-full flex-shrink-0 rounded-[60px] p-[11px]"
+        className="relative w-[340px] max-w-full flex-shrink-0 rounded-[56px] p-[7px] ring-1 ring-[#b4aea1]/70"
         style={{
-          background: "linear-gradient(135deg,#f4f2ec 0%,#d8d2c6 22%,#f6f3ec 47%,#cfc9bc 70%,#ebe5db 100%)",
-          boxShadow: "0 0 0 1px rgba(255,255,255,.9) inset, 0 0 0 1px rgba(40,24,8,.08), 0 50px 80px -34px rgba(40,24,8,.45), 0 16px 32px -18px rgba(40,24,8,.28)",
+          background: "linear-gradient(135deg,#e6e2da 0%,#b8b3a8 19%,#fbfaf6 33%,#c9c4b8 50%,#a8a295 67%,#e2ded4 85%,#bfbaad 100%)",
+          boxShadow: "0 0 0 1px rgba(255,255,255,.6) inset, 0 42px 72px -30px rgba(40,24,8,.52), 0 14px 26px -14px rgba(40,24,8,.4)",
         }}
       >
         {/* titanium side buttons */}
-        <span className="absolute -left-[2px] top-[118px] h-[26px] w-[3px] rounded-l-sm bg-gradient-to-r from-[#d4cdbf] to-[#efe9df]" />
-        <span className="absolute -left-[2px] top-[164px] h-[46px] w-[3px] rounded-l-sm bg-gradient-to-r from-[#d4cdbf] to-[#efe9df]" />
-        <span className="absolute -left-[2px] top-[224px] h-[46px] w-[3px] rounded-l-sm bg-gradient-to-r from-[#d4cdbf] to-[#efe9df]" />
-        <span className="absolute -right-[2px] top-[152px] h-[68px] w-[3px] rounded-r-sm bg-gradient-to-l from-[#d4cdbf] to-[#efe9df]" />
-        <div className="rounded-[50px] bg-[#0b0b0d] p-[3px]">
+        <span className="absolute -left-[2.5px] top-[116px] h-[26px] w-[3.5px] rounded-l-[2px] bg-gradient-to-r from-[#a29c8f] to-[#e8e3d9] shadow-[-1px_0_1.5px_rgba(0,0,0,.18)]" />
+        <span className="absolute -left-[2.5px] top-[162px] h-[48px] w-[3.5px] rounded-l-[2px] bg-gradient-to-r from-[#a29c8f] to-[#e8e3d9] shadow-[-1px_0_1.5px_rgba(0,0,0,.18)]" />
+        <span className="absolute -left-[2.5px] top-[224px] h-[48px] w-[3.5px] rounded-l-[2px] bg-gradient-to-r from-[#a29c8f] to-[#e8e3d9] shadow-[-1px_0_1.5px_rgba(0,0,0,.18)]" />
+        <span className="absolute -right-[2.5px] top-[150px] h-[70px] w-[3.5px] rounded-r-[2px] bg-gradient-to-l from-[#a29c8f] to-[#e8e3d9] shadow-[1px_0_1.5px_rgba(0,0,0,.18)]" />
+        <div className="rounded-[50px] bg-black p-[2px]">
           <div className="relative h-[664px] overflow-hidden rounded-[49px] bg-white font-sans text-[#212121]">
             {/* Dynamic island */}
             <div className="absolute left-1/2 top-[11px] z-10 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black" />

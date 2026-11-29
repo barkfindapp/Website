@@ -170,6 +170,39 @@ const SHOWCASE_GRADS = [
   "linear-gradient(80deg, #F6EFE1 0%, #F5EDDE 28%, #FFFFFF 100%)", // Dog Profile: peak -> white
 ];
 
+// A one-time "it moves" cue: when a horizontally scrollable row first comes into
+// view, nudge it a little and ease back, so it's clear the cards swipe. Skips
+// non-scrollable layouts (the desktop grid) and honours reduced-motion.
+function useSwipeNudge(ref: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let done = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (done || !entries.some((e) => e.isIntersecting)) return;
+        if (el.scrollWidth <= el.clientWidth + 8) return; // not scrollable (grid)
+        done = true;
+        io.disconnect();
+        const t1 = window.setTimeout(() => {
+          el.scrollTo({ left: 42, behavior: "smooth" });
+          const t2 = window.setTimeout(() => el.scrollTo({ left: 0, behavior: "smooth" }), 650);
+          el.dataset.nudgeT2 = String(t2);
+        }, 550);
+        el.dataset.nudgeT1 = String(t1);
+      },
+      { threshold: 0.55 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(Number(el.dataset.nudgeT1));
+      clearTimeout(Number(el.dataset.nudgeT2));
+    };
+  }, [ref]);
+}
+
 // Mobile-only cue that a row scrolls sideways (the desktop arrows make it
 // obvious there; on touch, nothing did). Hidden from md up.
 function SwipeHint({ className = "" }: { className?: string }) {
@@ -183,6 +216,7 @@ function SwipeHint({ className = "" }: { className?: string }) {
 
 function AppShowcase() {
   const scroller = useRef<HTMLDivElement>(null);
+  useSwipeNudge(scroller);
   const scrollBy = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
 
   // Fade the carousel edges only where there is more to scroll: no left fade at
@@ -389,8 +423,8 @@ const TRUST_CHIPS: TrustChip[] = [
 function TrustBar() {
   return (
     <div className="group bg-white py-7">
-      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
-        <div className="tb-marquee flex w-max gap-3.5">
+      <div className="tb-track overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
+        <div className="tb-marquee flex w-max gap-3.5 px-3">
           {[...TRUST_CHIPS, ...TRUST_CHIPS].map((chip, i) => (
             <span key={i} aria-hidden={i >= TRUST_CHIPS.length} className="flex-shrink-0">
               <Chip label={chip.label} cat={chip.cat} selected={chip.selected} icon={chip.icon} />
@@ -402,7 +436,12 @@ function TrustBar() {
         @keyframes tbMarquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
         .tb-marquee { animation: tbMarquee 38s linear infinite; }
         .group:hover .tb-marquee { animation-play-state: paused; }
-        @media (prefers-reduced-motion: reduce) { .tb-marquee { animation: none; } }
+        /* With Reduce Motion on, don't freeze the row clipped: let it be swiped. */
+        @media (prefers-reduced-motion: reduce) {
+          .tb-marquee { animation: none; }
+          .tb-track { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+          .tb-track::-webkit-scrollbar { display: none; }
+        }
       `}</style>
     </div>
   );
@@ -496,6 +535,8 @@ const FEATURES = [
 ];
 
 function Features() {
+  const scroller = useRef<HTMLDivElement>(null);
+  useSwipeNudge(scroller);
   return (
     <section id="features" className="py-24 bg-white">
       <div className="max-w-6xl mx-auto px-6">
@@ -512,7 +553,7 @@ function Features() {
 
         {/* Mobile: a left-to-right swipe row with peeking cards (so it doesn't
             scroll for miles). From sm up it becomes the usual grid. */}
-        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+        <div ref={scroller} className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <div
               key={f.title}

@@ -120,21 +120,21 @@ export default function SiteNav() {
         )}
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu: sections split by a hairline so Product / Discover / More
+          read as distinct groups. */}
       {mobileOpen && (
-        <div className="mx-auto mt-2 max-w-[1180px] rounded-[22px] bg-white p-4 shadow-[0_16px_40px_rgba(40,30,15,0.16)] ring-1 ring-black/[0.07] md:hidden">
-          {NAV_MENUS.map((menu) => (
-            <div key={menu.id} className="mb-3">
-              <p className="mb-1 px-1 text-xs font-bold uppercase tracking-widest text-[#B74217]">{menu.label}</p>
-              <div className="grid grid-cols-2 gap-1">
+        <div className="mx-auto mt-2 max-w-[1180px] rounded-[22px] bg-white p-5 shadow-[0_16px_40px_rgba(40,30,15,0.16)] ring-1 ring-black/[0.07] md:hidden">
+          {NAV_MENUS.map((menu, i) => (
+            <div key={menu.id} className={i > 0 ? "mt-4 border-t border-[#EDE6D6] pt-4" : ""}>
+              <p className="mb-2 px-1 text-xs font-extrabold uppercase tracking-widest text-[#B74217]">{menu.label}</p>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
                 {menu.items.map((it) => (
-                  <a key={it.href} href={it.href} onClick={() => setMobileOpen(false)} className="rounded-xl px-2 py-1.5 text-sm font-semibold text-[#585858]">{it.label}</a>
+                  <a key={it.href} href={it.href} onClick={() => setMobileOpen(false)} className="rounded-xl px-2 py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-[#FBF5EC]">{it.label}</a>
                 ))}
               </div>
             </div>
           ))}
-          <a href="/discover" onClick={() => setMobileOpen(false)} className="block px-1 py-1.5 text-sm font-semibold text-[#585858]">Discover</a>
-          <a href={downloadHref} onClick={() => setMobileOpen(false)} className="mt-2 block rounded-full bg-[#B74217] px-5 py-2.5 text-center text-sm font-bold text-white">Start free trial</a>
+          <a href={downloadHref} onClick={() => setMobileOpen(false)} className="mt-5 block rounded-full bg-[#B74217] px-5 py-3 text-center text-sm font-bold text-white">Start free trial</a>
         </div>
       )}
     </header>
