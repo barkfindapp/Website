@@ -196,7 +196,7 @@ export default function MyloDemo() {
 
   return (
     <div ref={rootRef} className="flex flex-col items-center gap-4">
-      <style>{`@keyframes myloTap{0%,58%,100%{transform:translateY(0)}72%{transform:translateY(5px)}84%{transform:translateY(0)}}`}</style>
+      <style>{`@keyframes myloFlash{0%,100%{background-color:#1a1a1a;transform:scale(1)}50%{background-color:#B74217;transform:scale(1.06)}}@keyframes myloFlashBg{0%,100%{background-color:#1a1a1a}50%{background-color:#B74217}}`}</style>
       {/* Phone: light titanium iPhone frame, matching the app mockups elsewhere
           on the site (the "iPhone 16 Light" exports). */}
       {/* The real iPhone frame used across the site (public/media/hero-mockup.png),
@@ -321,33 +321,31 @@ export default function MyloDemo() {
 
                 {showPrompts && (
                   <div className="pt-0.5">
-                    <p className="mb-2 flex items-center gap-1.5 text-[11.5px] font-bold text-[#B74217]">
-                      <Ic d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0v6M12 8.5a1.5 1.5 0 0 1 3 0v3M15 9.5a1.5 1.5 0 0 1 3 0v4a5 5 0 0 1-5 5h-1.5a5 5 0 0 1-3.6-1.5l-3-3a1.6 1.6 0 0 1 2.3-2.2l1.3 1.2" size={13} />
-                      {asked.size === 0 ? "Tap a question to try Mylo" : "Your turn, tap any question"}
-                    </p>
+                    {showTapCue ? (
+                      <div className="mb-2.5 flex justify-center">
+                        <span className="relative rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)] [animation:myloFlash_1.2s_ease-in-out_infinite]">
+                          Tap a question to see Mylo answer
+                          <span className="absolute -bottom-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 [animation:myloFlashBg_1.2s_ease-in-out_infinite]" />
+                        </span>
+                      </div>
+                    ) : (
+                      <p className="mb-2 flex items-center gap-1.5 text-[11.5px] font-bold text-[#B74217]">
+                        <Ic d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0v6M12 8.5a1.5 1.5 0 0 1 3 0v3M15 9.5a1.5 1.5 0 0 1 3 0v4a5 5 0 0 1-5 5h-1.5a5 5 0 0 1-3.6-1.5l-3-3a1.6 1.6 0 0 1 2.3-2.2l1.3 1.2" size={13} />
+                        {asked.size === 0 ? "Tap a question to try Mylo" : "Your turn, tap any question"}
+                      </p>
+                    )}
                     <div className="flex flex-col gap-1.5">
-                      {remaining.map((idx, pos) => {
-                        const cue = pos === 0 && showTapCue;
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => ask(idx)}
-                            className={`group relative flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-[13px] font-semibold text-[#B74217] transition hover:bg-[#FBF3DD] active:scale-[0.97] ${cue ? "border-[#B74217]/60 bg-[#FBF1D8] shadow-[0_0_0_3px_rgba(183,66,23,0.14)]" : "border-[#B74217]/30 bg-[#FAEFD1] shadow-[0_1px_2px_rgba(183,66,23,0.1)]"}`}
-                          >
-                            <span>{DEMOS[idx].q}</span>
-                            <Ic d="m9 18 6-6-6-6" size={15} />
-                            {cue && (
-                              <span className="pointer-events-none absolute right-5 top-1/2 z-10 -translate-y-1/2">
-                                <span className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-[#B74217]/30" />
-                                <svg viewBox="0 0 24 24" className="relative h-[26px] w-[26px] text-[#2F2F2F] [animation:myloTap_1.5s_ease-in-out_infinite]" style={{ filter: "drop-shadow(0 1.5px 1.5px rgba(0,0,0,.3))" }} fill="#fff" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-                                </svg>
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
+                      {remaining.map((idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => ask(idx)}
+                          className="group flex items-center justify-between gap-2 rounded-xl border border-[#B74217]/30 bg-[#FAEFD1] px-3 py-2.5 text-left text-[13px] font-semibold text-[#B74217] shadow-[0_1px_2px_rgba(183,66,23,0.1)] transition hover:bg-[#FBF3DD] active:scale-[0.97]"
+                        >
+                          <span>{DEMOS[idx].q}</span>
+                          <Ic d="m9 18 6-6-6-6" size={15} />
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}
