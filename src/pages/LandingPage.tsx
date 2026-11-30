@@ -837,8 +837,8 @@ function Pricing() {
                 <li key={text} className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<span>{text}</span></li>
               ))}
             </ul>
-            <a href="/discover" className="mt-6 rounded-full border border-[#EDE6D6] bg-white px-5 py-3 text-center text-sm font-bold text-[#1a1a1a] transition-colors hover:border-[#B74217]/40 hover:text-[#B74217]">
-              Browse now
+            <a href={downloadHref} className="mt-6 rounded-full border border-[#EDE6D6] bg-white px-5 py-3 text-center text-sm font-bold text-[#1a1a1a] transition-colors hover:border-[#B74217]/40 hover:text-[#B74217]">
+              Get the free app
             </a>
           </div>
 
