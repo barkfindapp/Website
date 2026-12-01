@@ -320,10 +320,8 @@ const amenityLabel = (slug) =>
 // as good for a reactive dog and to link through to the /reactive-dogs hub.
 // Computed from the raw amenity codes, before the three-label slice below.
 const REACTIVE_AMENITIES = new Set([
-  "off-lead-area",
   "fenced-area",
   "double-gated-entry",
-  "indoor-dog-zone",
   "separation-screens",
   "holding-areas",
 ]);
