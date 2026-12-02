@@ -69,7 +69,7 @@ export default function ReactiveDogs() {
         <p>
           BarkFind was built around one dog. Mylo is a Vizsla, and he is reactive: he cannot walk into
           every room and settle. The whole app comes from one ordinary problem, turning up somewhere that
-          calls itself dog-friendly and finding the only free table is the one by the door, with a terrier
+          calls itself dog-friendly and finding the only free table is the one by the door, with another dog
           two feet away and nowhere to move to.
         </p>
         <p>
