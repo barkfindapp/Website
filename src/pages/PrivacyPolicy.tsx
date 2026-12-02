@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
     path: "/privacy",
   });
   return (
-    <PageShell title="Privacy Policy" meta="Last updated: 13 October 2026">
+    <PageShell title="Privacy Policy" meta="Last updated: 2 December 2026">
         <p className="text-[#444] leading-relaxed">
           BarkFind ("BarkFind", "we", "us", "our") is operated by <strong>BARKFIND LIMITED</strong> (company
           no. GB17093288), registered at 80A Walliscote Road, Weston-Super-Mare, North Somerset, United
@@ -63,6 +63,58 @@ export default function PrivacyPolicy() {
           </p>
         </Section>
 
+        <Section title="Your dog's diary">
+          <p>If you use the Diary, we keep what you add to it. That covers:</p>
+          <ul className="flex flex-col gap-2.5 list-none">
+            {[
+              "appointments and where they are",
+              "care dates such as vaccinations and flea, tick and worming treatments",
+              "medicines and the doses you type in",
+              "weights",
+              "check-ins and notes about how your dog is",
+              "feeding and routine notes",
+              "records such as the microchip number, insurer, policy reference and your vet's details",
+            ].map((item) => (
+              <li key={item} className="pl-4 border-l-2 border-[#FAEFD1]">{item}</li>
+            ))}
+          </ul>
+          <p>
+            You need an account to use the Diary, and it is private to that account. We use it to show your dog's
+            diary and set your reminders, and for nothing else. We do not use it for advertising, we do not sell it,
+            and we only share it with the companies that host and run BarkFind for us.
+          </p>
+          <p>
+            Reminders are set on your phone. Nothing from your dog's diary is sent to our notification provider.
+          </p>
+          <p>
+            If you add an appointment to your calendar, your phone's own calendar screen opens and you choose
+            whether to save it. BarkFind cannot see your calendar.
+          </p>
+
+          <h3 className="font-bold text-[#1a1a1a] mt-6">Scanning a vaccination card</h3>
+          <p>
+            When you scan a card, the photo goes to our AI provider, Anthropic, which reads the vaccinations and
+            dates and sends them back for you to check. Nothing is saved until you confirm it, and we only keep the
+            entries you choose to save.
+          </p>
+          <p>
+            BarkFind does not keep the photo. Anthropic deletes it within 30 days, or keeps it for up to two years
+            if its safety systems flag it, and does not use it to train its models. Cards sometimes show your name
+            and address, so you might prefer to cover those before taking the photo.
+          </p>
+
+          <h3 className="font-bold text-[#1a1a1a] mt-6">How long we keep your diary</h3>
+          <p>
+            Diary entries, medicines, weights and check-ins stay until you delete them, delete the dog, or delete
+            your account, which removes all of them. Download my data, in Settings, includes everything in your
+            diary.
+          </p>
+
+          <p>
+            BarkFind does not give veterinary advice. The dates and doses in the Diary are the ones you enter.
+          </p>
+        </Section>
+
         <Section title="How we use your data">
           <p>
             We use your data to: create and manage your account; show you nearby dog-friendly places and
@@ -91,7 +143,7 @@ export default function PrivacyPolicy() {
             {[
               ["Supabase", "backend database, authentication and file storage."],
               ["RevenueCat and Apple", "subscription management and payment processing."],
-              ["Anthropic", "powers the Mylo AI assistant; your search query (and limited dog-profile context) is processed to generate results. It is not used to train third-party models for advertising."],
+              ["Anthropic", "powers the Mylo AI assistant and reads vaccination card photos when you scan one. What we send, your search query and limited dog-profile context, is processed to give you a result and is not used to train AI models."],
               ["Google Maps Platform", "map display and place data."],
             ].map(([term, def]) => (
               <li key={term} className="pl-4 border-l-2 border-[#FAEFD1]">
