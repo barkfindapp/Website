@@ -25,8 +25,10 @@ const WHO: Record<Segment, string> = {
   trial: "exists (select 1 from public.subscriptions s where s.user_id = p.user_id and s.status = 'trial')",
   free: "not exists (select 1 from public.subscriptions s where s.user_id = p.user_id and s.status in ('active', 'trial'))",
 };
-// $ME is replaced with the parameter number that holds the staff member's user id.
-const recipients = (seg: Segment, me: number) => `from public.profiles p where not coalesce(p.is_banned, false) and ${WHO[seg].replace('$ME', '$' + me)}`;
+// $ME is replaced with the parameter number that holds the staff member's user id. Only 'me' uses it,
+// so only 'me' passes that parameter: Postgres refuses a query given more parameters than it uses.
+const usesMe = (seg: Segment) => WHO[seg].includes('$ME');
+const recipients = (seg: Segment, me: number) => `from public.profiles p where not coalesce(p.is_banned, false) and ${WHO[seg].replace('$ME', () => '$' + me)}`;
 const ANN = "n.type = 'system' and n.entity = 'none' and not coalesce(n.is_demo, false)";
 
 // A link is optional: an app screen, a place (location:<id>) or a web page (https).
@@ -68,7 +70,7 @@ export function announceOps(pool: Pool): Record<string, Op> {
           const r = await c.query(
             `insert into public.notifications (user_id, type, entity, title, message, action_url, is_read, is_demo, metadata)
              select p.user_id, 'system', 'none', $1, $2, nullif($3, ''), false, false, $4::jsonb ${recipients(seg, 5)}`,
-            [title, message, url, meta, ctx.staff.userId]);
+            usesMe(seg) ? [title, message, url, meta, ctx.staff.userId] : [title, message, url, meta]);
           const n = r.rowCount || 0;
           if (!n) throw new HttpError(409, seg === 'me' ? 'Your HQ account has no BarkFind app profile, so there is nobody to send the test to.' : 'Nobody is in that group, so nothing was sent.');
           await audit({ action: 'announce_send', entity: 'notifications', entityId: id,
