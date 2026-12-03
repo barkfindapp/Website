@@ -166,8 +166,11 @@ const SCREENS: Screen[] = [
     id: "saved",
     label: "Save",
     title: "Build your go-to list",
-    description: "Save your favourite spots and access them instantly. Plan walks, days out, and trips around places you trust.",
-    image: "/media/showcase-save.png",
+    description: "Save your favourite spots and access them instantly, in a grid or a list. Plan walks, days out, and trips around places you trust.",
+    frames: [
+      { src: "/media/showcase-save-grid.png", alt: "BarkFind saved places in grid view, 13 favourites" },
+      { src: "/media/showcase-save-list.png", alt: "BarkFind saved places in list view, each with a Google Verified badge" },
+    ],
   },
   {
     id: "reviews",
