@@ -181,7 +181,11 @@ const SCREENS: Screen[] = [
     label: "Dog Profile",
     title: "A profile built around your dog",
     description: "Add breed, age, weight and temperament, plus how your dog behaves with people, reacts to wildlife and copes with noise. Your dog's profile is free, and it is what our recommendations are matched to.",
-    image: "/media/showcase-dogprofile.png",
+    frames: [
+      { src: "/media/showcase-dogprofile-mylo.png", alt: "BarkFind dog profile for Mylo, a Vizsla: name, breed, date of birth and size" },
+      { src: "/media/showcase-dogprofile-temperament.png", alt: "BarkFind dog profile temperament: noise sensitivity, behaviour around other dogs, wildlife and people" },
+      { src: "/media/showcase-dogprofile-ralph.png", alt: "BarkFind dog profile for Ralph, a cocker spaniel, showing a second dog on the same account" },
+    ],
   },
 ];
 
