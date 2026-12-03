@@ -4,6 +4,7 @@ import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
 import MyloDemo from "../components/MyloDemo";
+import PhoneLoop, { type Frame } from "../components/PhoneLoop";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 import { Lu, Paw, Chip, type CatKey } from "../components/chips";
@@ -118,41 +119,79 @@ function PhoneShot({ src, alt, className = "" }: { src: string; alt: string; cla
 }
 
 
-const SCREENS = [
+type Screen = {
+  id: string;
+  label: string;
+  title: string;
+  description: string;
+  image?: string;
+  frames?: Frame[];
+};
+
+const SCREENS: Screen[] = [
   {
     id: "map",
     label: "Discover",
     title: "Find every dog-friendly spot near you",
-    description: "Interactive map with custom paw pins. Switch between map and list view. Filter by cafes, parks, pubs, vets, and more.",
-    image: "/media/showcase-discover.png",
+    description: "Interactive map with custom paw pins. Filter by cafes, pubs, beaches, parks, secure fields, and more, then switch between map and list view.",
+    frames: [
+      { src: "/media/showcase-discover-cafes.png", alt: "BarkFind map filtered to dog-friendly cafes near Weston-super-Mare" },
+      { src: "/media/showcase-discover-beaches.png", alt: "BarkFind map filtered to dog-friendly beaches near Weston-super-Mare" },
+      { src: "/media/showcase-discover-pubs.png", alt: "BarkFind map filtered to dog-friendly pubs near Weston-super-Mare" },
+      { src: "/media/showcase-discover-fields.png", alt: "BarkFind map filtered to secure dog fields near Weston-super-Mare" },
+    ],
+  },
+  {
+    id: "diary",
+    label: "Dog Diary",
+    title: "Every care date and vet trip, tracked",
+    description: "Vaccinations, flea, tick and worming on one side; vet, groomer, daycare and training on the other. BarkFind holds the dates for each dog and shows you what's next, so nothing creeps up on you.",
+    frames: [
+      { src: "/media/showcase-diary-care.png", alt: "BarkFind Diary, Care tab" },
+      { src: "/media/showcase-diary-appointments.png", alt: "BarkFind Diary, Appointments tab" },
+    ],
   },
   {
     id: "explore",
     label: "Explore",
     title: "Browse locations at a glance",
-    description: "Rich listing cards with real photos, dual ratings (BarkFind + Google), distance, and verified amenity tags, all in one view.",
-    image: "/media/showcase-explore.png",
+    description: "Rich listing cards with real photos, dual ratings (BarkFind + Google), distance, and verified amenity tags. Filter by what's near you, pick up where you left off, and swap between map and list.",
+    frames: [
+      { src: "/media/showcase-explore-near.png", alt: "BarkFind Explore, dog-friendly places near you grouped by category" },
+      { src: "/media/showcase-explore-recent.png", alt: "BarkFind Explore, recently viewed places and trending searches" },
+      { src: "/media/showcase-explore-list.png", alt: "BarkFind Explore, dog-friendly beaches shown in list view" },
+    ],
   },
   {
     id: "saved",
     label: "Save",
     title: "Build your go-to list",
-    description: "Save your favourite spots and access them instantly. Plan walks, days out, and trips around places you trust.",
-    image: "/media/showcase-save.png",
+    description: "Save your favourite spots and access them instantly, in a grid or a list. Plan walks, days out, and trips around places you trust.",
+    frames: [
+      { src: "/media/showcase-save-grid.png", alt: "BarkFind saved places in grid view, 13 favourites" },
+      { src: "/media/showcase-save-list.png", alt: "BarkFind saved places in list view, each with a Google Verified badge" },
+    ],
   },
   {
     id: "reviews",
     label: "Reviews",
     title: "Reviews from real dog owners",
-    description: "Paw ratings, honest written reviews, and real photos from dog owners. Know exactly what to expect before you arrive.",
-    image: "/media/showcase-reviews.png",
+    description: "Paw ratings, honest written reviews, and real photos from dog owners. Know what to expect before you arrive, then add your own.",
+    frames: [
+      { src: "/media/showcase-reviews-list.png", alt: "BarkFind reviews from dog owners, with paw ratings and real photos" },
+      { src: "/media/showcase-reviews-write.png", alt: "Writing a BarkFind review: paw rating and the dog-friendly amenities you found" },
+    ],
   },
   {
     id: "dogprofile",
     label: "Dog Profile",
     title: "A profile built around your dog",
     description: "Add breed, age, weight and temperament, plus how your dog behaves with people, reacts to wildlife and copes with noise. Your dog's profile is free, and it is what our recommendations are matched to.",
-    image: "/media/showcase-dogprofile.png",
+    frames: [
+      { src: "/media/showcase-dogprofile-mylo.png", alt: "BarkFind dog profile for Mylo, a Vizsla: name, breed, date of birth and size" },
+      { src: "/media/showcase-dogprofile-temperament.png", alt: "BarkFind dog profile temperament: noise sensitivity, behaviour around other dogs, wildlife and people" },
+      { src: "/media/showcase-dogprofile-ralph.png", alt: "BarkFind dog profile for Ralph, a cocker spaniel, showing a second dog on the same account" },
+    ],
   },
 ];
 
@@ -164,6 +203,7 @@ const SCREENS = [
 // white. Angle 80deg (a touch anti-clockwise of horizontal). The peak sand is light.
 const SHOWCASE_GRADS = [
   "linear-gradient(80deg, #FFFFFF 0%, #F8F3E9 100%)", // Discover: white -> light
+  "linear-gradient(80deg, #F8F3E9 0%, #F4EADB 50%, #F8F3E9 100%)", // Diary: soft peak, edges match Discover's right and Explore's left
   "linear-gradient(80deg, #F8F3E9 0%, #F5EDDE 45%, #F9F5EC 100%)", // Explore: peak
   "linear-gradient(80deg, #F9F5EC 0%, #FFFFFF 52%, #FFFFFF 100%)", // Save: into white
   "linear-gradient(80deg, #FFFFFF 0%, #F6EFE1 100%)", // Reviews: white -> light
@@ -289,7 +329,11 @@ function AppShowcase() {
               <h3 className="mb-2.5 font-serif text-2xl leading-tight text-[#1a1a1a]">{screen.title}</h3>
               <p className="mb-8 text-sm leading-relaxed text-[#585858]">{screen.description}</p>
               <div className="mt-auto flex justify-center">
-                <PhoneShot src={screen.image} alt={screen.title} className="w-60 sm:w-64" />
+                {screen.frames ? (
+                  <PhoneLoop frames={screen.frames} className="w-60 sm:w-64" />
+                ) : (
+                  <PhoneShot src={screen.image!} alt={screen.title} className="w-60 sm:w-64" />
+                )}
               </div>
             </div>
           ))}
