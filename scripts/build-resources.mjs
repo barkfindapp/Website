@@ -451,14 +451,19 @@ const PIECES_SQL = `
     AND content_type IN ('location_page', 'news', 'event')
   ORDER BY approved_at DESC NULLS LAST, created_at DESC`;
 
-// Per town, by postcode district: venues in the data, venues that pass the
-// content engine's quality bar (same test as content_location_page_stats), and a
-// centroid. Uses the engine's own town/district functions so towns line up.
+// Per town, by postcode district: venues in the data, venues we count for the
+// guide card, and a centroid. "Counted" means a place we have actually reviewed
+// (a Mylo verdict) in a guide-relevant category. We deliberately do NOT also
+// require opening hours here, unlike the content engine's own quality bar
+// (content_location_page_stats): newer regions were seeded with verdicts but
+// almost no hours, which otherwise collapsed their card counts to 0. The number
+// reads as "places we have reviewed". Uses the engine's own town/district
+// functions so towns line up.
 const GEO_SQL = `
   WITH t AS (
     SELECT public.content_town_of(address) AS town,
            public.content_outward_district(address) AS district,
-           (opening_hours IS NOT NULL AND mylo_verdict IS NOT NULL
+           (mylo_verdict IS NOT NULL
             AND category IN ('pub','cafe','park','beach','restaurant','bar')) AS ok,
            latitude, longitude
     FROM public.locations
@@ -646,7 +651,7 @@ function buildGuides(pieces, { geo, photos = {}, rules = {}, places = {} }, toda
       district: g.district || null,
       lat: g.lat ?? null,
       lng: g.lng ?? null,
-      venueCount: Number(g.venues) || 0, // venues passing the quality bar in this town
+      venueCount: Number(g.venues) || 0, // reviewed places counted for this town (see GEO_SQL)
       summary: summarise(p.body_md, 170, { cardSafe: true }),
       highlights: highlightsFrom(p.body_md),
       seoTitle: guideSeoTitle(town, p.title, highlightsFrom(p.body_md)),
