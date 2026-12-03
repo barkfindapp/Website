@@ -176,8 +176,11 @@ const SCREENS: Screen[] = [
     id: "reviews",
     label: "Reviews",
     title: "Reviews from real dog owners",
-    description: "Paw ratings, honest written reviews, and real photos from dog owners. Know exactly what to expect before you arrive.",
-    image: "/media/showcase-reviews.png",
+    description: "Paw ratings, honest written reviews, and real photos from dog owners. Know what to expect before you arrive, then add your own.",
+    frames: [
+      { src: "/media/showcase-reviews-list.png", alt: "BarkFind reviews from dog owners, with paw ratings and real photos" },
+      { src: "/media/showcase-reviews-write.png", alt: "Writing a BarkFind review: paw rating and the dog-friendly amenities you found" },
+    ],
   },
   {
     id: "dogprofile",
