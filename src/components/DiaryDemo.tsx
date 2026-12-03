@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
 // Animated mockup of the in-app Diary screen for the "See it in action"
-// carousel. It is a faithful miniature of the real screen (status bar, dog
-// switcher, "next up" card, Care / Appointments tabs and the category grid),
-// rendered flat with a soft shadow to match the showcase's PhoneShot
-// screenshots rather than the framed MyloDemo. Left to its own devices it
-// rotates between the two tabs so the card demonstrates the feature; the tabs
-// are also tappable. Honours reduced-motion (holds on Care) and only starts
-// once scrolled into view.
+// carousel. It uses the same real iPhone frame as every other showcase phone
+// (public/media/hero-mockup.png) with a live screen overlaid in the aperture,
+// exactly like MyloDemo, so it reads as a full-size phone alongside the static
+// screenshots. The screen recreates the real Diary (status bar, dog switcher,
+// "next up" card and the category grid) and auto-rotates between the Care and
+// Appointments tabs so the card shows the feature in motion. Tabs are also
+// tappable; honours reduced-motion (holds on Care) and only animates once
+// scrolled into view.
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -152,9 +153,9 @@ function Card({ item }: { item: Item }) {
       : "bg-white shadow-[0_1px_4px_rgba(55,45,25,0.06)]";
   const nameCol = item.tone === "muted" ? "text-[#6E6A63]" : "text-[#1a1a1a]";
   return (
-    <div className={`relative flex flex-col gap-1.5 rounded-xl p-2 ${shell}`}>
+    <div className={`relative flex flex-col gap-1 rounded-xl p-2 ${shell}`}>
       {item.tone === "muted" && (
-        <span className="absolute right-1.5 top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#E3E0DA] text-[8px] leading-none text-[#8C877E]">
+        <span className="absolute right-1.5 top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#E3E0DA] text-[9px] leading-none text-[#8C877E]">
           +
         </span>
       )}
@@ -206,110 +207,133 @@ export default function DiaryDemo({ className = "" }: { className?: string }) {
     setBump((b) => b + 1);
   };
 
+  const panel = (active: boolean) =>
+    `absolute inset-0 flex flex-col gap-2 transition-all duration-500 ease-out ${
+      active ? "opacity-100" : "pointer-events-none opacity-0"
+    }`;
+
   return (
-    <div
-      ref={rootRef}
-      className={`overflow-hidden rounded-[1.9rem] bg-[#F4F1EC] p-3 ring-1 ring-black/[0.06] drop-shadow-2xl ${className}`}
-    >
-      {/* Status bar */}
-      <div className="mb-1.5 flex items-center justify-between px-1 text-[9px] font-semibold text-[#1a1a1a]">
-        <span>7:57</span>
-        <span className="flex items-center gap-1">
-          <svg viewBox="0 0 24 14" className="h-2.5 w-4" fill="currentColor" aria-hidden="true">
-            <rect x="0" y="9" width="3" height="5" rx="1" />
-            <rect x="5" y="6" width="3" height="8" rx="1" />
-            <rect x="10" y="3" width="3" height="11" rx="1" />
-            <rect x="15" y="0" width="3" height="14" rx="1" opacity="0.4" />
-          </svg>
-          <span className="flex h-2.5 items-center rounded-[3px] border border-[#1a1a1a] px-[2px] text-[6px] font-bold">
-            91
-          </span>
-        </span>
-      </div>
+    <div ref={rootRef} className={`relative flex-shrink-0 drop-shadow-2xl ${className}`}>
+      {/* The real iPhone frame used across the site. The screen below sits in its
+          aperture and covers the map baked into the image. */}
+      <img src="/media/hero-mockup.png" alt="" aria-hidden="true" draggable={false} className="block w-full select-none" />
 
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#ECEAE4] text-[#4A463F]">
-          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </span>
-        <span className="font-serif text-[15px] font-bold text-[#1a1a1a]">Diary</span>
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B74217] text-white">
-          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </span>
-      </div>
+      {/* Dynamic Island, redrawn on top of the screen overlay. */}
+      <div className="absolute left-1/2 top-[1.9%] z-20 h-[3.1%] w-[26%] -translate-x-1/2 rounded-full bg-black" />
 
-      <p className="mt-1.5 px-0.5 text-[8px] leading-tight text-[#6E6A63]">
-        Everything your dog has coming up, in one place.
-      </p>
+      {/* Live screen */}
+      <div
+        className="absolute flex flex-col overflow-hidden bg-[#F4F1EC] font-sans"
+        style={{ left: "3.9%", right: "3.9%", top: "1.55%", bottom: "1.55%", borderRadius: "11% / 5.3%" }}
+      >
+        <div className="flex flex-1 flex-col px-[7%] pb-[5%] pt-[5.5%]">
+          {/* Status bar */}
+          <div className="mb-[3%] flex items-center justify-between text-[9px] font-semibold text-[#1a1a1a]">
+            <span>7:57</span>
+            <span className="flex items-center gap-1">
+              <svg viewBox="0 0 24 14" className="h-2.5 w-4" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="9" width="3" height="5" rx="1" />
+                <rect x="5" y="6" width="3" height="8" rx="1" />
+                <rect x="10" y="3" width="3" height="11" rx="1" />
+                <rect x="15" y="0" width="3" height="14" rx="1" opacity="0.4" />
+              </svg>
+              <span className="flex h-2.5 items-center rounded-[3px] border border-[#1a1a1a] px-[2px] text-[6px] font-bold">91</span>
+            </span>
+          </div>
 
-      {/* Dog switcher */}
-      <div className="mt-2 flex gap-1.5">
-        <span className="flex items-center gap-1 rounded-full bg-[#F2E2D8] py-0.5 pl-0.5 pr-2">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#C8A48E] text-white">
-            <Glyph name="paw" className="h-2.5 w-2.5" />
-          </span>
-          <span className="text-[8.5px] font-semibold text-[#6E6A63]">Ralph</span>
-        </span>
-        <span className="flex items-center gap-1 rounded-full bg-[#B74217] py-0.5 pl-0.5 pr-2">
-          <img src="/media/creator-mylo.jpg" alt="" className="h-4 w-4 rounded-full object-cover" />
-          <span className="text-[8.5px] font-semibold text-white">Mylo</span>
-        </span>
-      </div>
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#ECEAE4] text-[#4A463F]">
+              <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </span>
+            <span className="font-serif text-[15px] font-bold text-[#1a1a1a]">Diary</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B74217] text-white">
+              <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+          </div>
 
-      {/* Next up */}
-      <div className="mt-2 flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_1px_5px_rgba(55,45,25,0.06)]">
-        <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#D5EAE4] text-[#2F7D76]">
-          <Glyph name="bug" className="h-3.5 w-3.5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[6.5px] font-bold uppercase tracking-wide text-[#A49E95]">
-            Next up · Fri 18 Dec, in 15 days
-          </span>
-          <span className="block text-[10px] font-bold leading-tight text-[#1a1a1a]">Tick treatment</span>
-        </span>
-        <span className="flex-shrink-0 rounded-full bg-[#B74217] px-2.5 py-1 text-[8px] font-bold text-white">
-          Done
-        </span>
-      </div>
+          <p className="mt-1.5 text-[8px] leading-tight text-[#6E6A63]">
+            Everything your dog has coming up, in one place.
+          </p>
 
-      {/* Tabs */}
-      <div className="relative mt-2.5 flex text-[10px] font-bold">
-        <button type="button" onClick={() => pick("care")} className={`flex-1 pb-1.5 transition-colors ${tab === "care" ? "text-[#1a1a1a]" : "text-[#A49E95]"}`}>
-          Care
-        </button>
-        <button type="button" onClick={() => pick("appointments")} className={`flex-1 pb-1.5 transition-colors ${tab === "appointments" ? "text-[#1a1a1a]" : "text-[#A49E95]"}`}>
-          Appointments
-        </button>
-        <span className="absolute bottom-0 left-0 h-px w-full bg-[#E6E1D7]" />
-        <span
-          className="absolute bottom-0 h-[2px] w-1/2 rounded-full bg-[#B74217] transition-transform duration-500 ease-out"
-          style={{ transform: tab === "care" ? "translateX(0%)" : "translateX(100%)" }}
-        />
-      </div>
+          {/* Dog switcher */}
+          <div className="mt-2 flex gap-1.5">
+            <span className="flex items-center gap-1 rounded-full bg-[#F2E2D8] py-0.5 pl-0.5 pr-2">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#C8A48E] text-white">
+                <Glyph name="paw" className="h-2.5 w-2.5" />
+              </span>
+              <span className="text-[8.5px] font-semibold text-[#6E6A63]">Ralph</span>
+            </span>
+            <span className="flex items-center gap-1 rounded-full bg-[#B74217] py-0.5 pl-0.5 pr-2">
+              <img src="/media/creator-mylo.jpg" alt="" className="h-4 w-4 rounded-full object-cover" />
+              <span className="text-[8.5px] font-semibold text-white">Mylo</span>
+            </span>
+          </div>
 
-      {/* Tab content: both grids stacked, cross-faded */}
-      <div className="relative mt-2.5 h-[184px]">
-        <div
-          className="absolute inset-0 grid grid-cols-2 gap-2 content-start transition-all duration-500 ease-out"
-          style={{ opacity: tab === "care" ? 1 : 0, transform: tab === "care" ? "none" : "translateY(6px)", pointerEvents: tab === "care" ? "auto" : "none" }}
-          aria-hidden={tab !== "care"}
-        >
-          {CARE.map((it) => (
-            <Card key={it.name} item={it} />
-          ))}
-        </div>
-        <div
-          className="absolute inset-0 grid grid-cols-2 gap-2 content-start transition-all duration-500 ease-out"
-          style={{ opacity: tab === "appointments" ? 1 : 0, transform: tab === "appointments" ? "none" : "translateY(6px)", pointerEvents: tab === "appointments" ? "auto" : "none" }}
-          aria-hidden={tab !== "appointments"}
-        >
-          {APPTS.map((it) => (
-            <Card key={it.name} item={it} />
-          ))}
+          {/* Next up */}
+          <div className="mt-2 flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_1px_5px_rgba(55,45,25,0.06)]">
+            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#D5EAE4] text-[#2F7D76]">
+              <Glyph name="bug" className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[6.5px] font-bold uppercase tracking-wide text-[#A49E95]">Next up · Fri 18 Dec, in 15 days</span>
+              <span className="block text-[10px] font-bold leading-tight text-[#1a1a1a]">Tick treatment</span>
+            </span>
+            <span className="flex-shrink-0 rounded-full bg-[#B74217] px-2.5 py-1 text-[8px] font-bold text-white">Done</span>
+          </div>
+
+          {/* Tabs */}
+          <div className="relative mt-2.5 flex text-[10px] font-bold">
+            <button type="button" onClick={() => pick("care")} className={`flex-1 pb-1.5 transition-colors ${tab === "care" ? "text-[#1a1a1a]" : "text-[#A49E95]"}`}>Care</button>
+            <button type="button" onClick={() => pick("appointments")} className={`flex-1 pb-1.5 transition-colors ${tab === "appointments" ? "text-[#1a1a1a]" : "text-[#A49E95]"}`}>Appointments</button>
+            <span className="absolute bottom-0 left-0 h-px w-full bg-[#E6E1D7]" />
+            <span
+              className="absolute bottom-0 h-[2px] w-1/2 rounded-full bg-[#B74217] transition-transform duration-500 ease-out"
+              style={{ transform: tab === "care" ? "translateX(0%)" : "translateX(100%)" }}
+            />
+          </div>
+
+          {/* Tab content: both panels stacked, cross-faded */}
+          <div className="relative mt-2.5 flex-1">
+            {/* Care */}
+            <div className={panel(tab === "care")} aria-hidden={tab !== "care"}>
+              <div className="grid grid-cols-2 gap-2">
+                {CARE.map((it) => (
+                  <Card key={it.name} item={it} />
+                ))}
+              </div>
+              <div className="mt-auto">
+                <div className="rounded-xl bg-white px-2.5 py-1.5 text-[8px] font-bold text-[#6E6A63] shadow-[0_1px_4px_rgba(55,45,25,0.05)]">
+                  + Set up 4 more · Medication, Check-in, Feed…
+                </div>
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  <span className="whitespace-nowrap text-[7px] font-semibold text-[#908A81]">6 of 9 set up</span>
+                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#E3E0DA]">
+                    <span className="block h-full w-2/3 rounded-full bg-[#5BA06B]" />
+                  </span>
+                </div>
+              </div>
+            </div>
+            {/* Appointments */}
+            <div className={panel(tab === "appointments")} aria-hidden={tab !== "appointments"}>
+              <div className="grid grid-cols-2 gap-2">
+                {APPTS.map((it) => (
+                  <Card key={it.name} item={it} />
+                ))}
+              </div>
+              <div className="mt-auto flex items-center gap-2 rounded-xl bg-[#EFEDE8] p-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E9E6E0] text-[13px] leading-none text-[#A49E95]">+</span>
+                <span className="leading-tight">
+                  <span className="block text-[9.5px] font-bold text-[#6E6A63]">Something else</span>
+                  <span className="block text-[8px] text-[#908A81]">Add</span>
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
