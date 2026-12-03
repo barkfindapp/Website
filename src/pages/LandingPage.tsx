@@ -155,8 +155,12 @@ const SCREENS: Screen[] = [
     id: "explore",
     label: "Explore",
     title: "Browse locations at a glance",
-    description: "Rich listing cards with real photos, dual ratings (BarkFind + Google), distance, and verified amenity tags, all in one view.",
-    image: "/media/showcase-explore.png",
+    description: "Rich listing cards with real photos, dual ratings (BarkFind + Google), distance, and verified amenity tags. Filter by what's near you, pick up where you left off, and swap between map and list.",
+    frames: [
+      { src: "/media/showcase-explore-near.png", alt: "BarkFind Explore, dog-friendly places near you grouped by category" },
+      { src: "/media/showcase-explore-recent.png", alt: "BarkFind Explore, recently viewed places and trending searches" },
+      { src: "/media/showcase-explore-list.png", alt: "BarkFind Explore, dog-friendly beaches shown in list view" },
+    ],
   },
   {
     id: "saved",
