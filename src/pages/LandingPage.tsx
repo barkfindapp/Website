@@ -4,6 +4,7 @@ import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
 import MyloDemo from "../components/MyloDemo";
+import DiaryDemo from "../components/DiaryDemo";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 import { Lu, Paw, Chip, type CatKey } from "../components/chips";
@@ -118,13 +119,29 @@ function PhoneShot({ src, alt, className = "" }: { src: string; alt: string; cla
 }
 
 
-const SCREENS = [
+type Screen = {
+  id: string;
+  label: string;
+  title: string;
+  description: string;
+  image?: string;
+  demo?: boolean;
+};
+
+const SCREENS: Screen[] = [
   {
     id: "map",
     label: "Discover",
     title: "Find every dog-friendly spot near you",
     description: "Interactive map with custom paw pins. Switch between map and list view. Filter by cafes, parks, pubs, vets, and more.",
     image: "/media/showcase-discover.png",
+  },
+  {
+    id: "diary",
+    label: "New · Diary",
+    title: "Every care date and vet trip, tracked",
+    description: "Vaccinations, flea, tick and worming on one side; vet, groomer, daycare and training on the other. BarkFind holds the dates for each dog and shows you what's next, so nothing creeps up on you.",
+    demo: true,
   },
   {
     id: "explore",
@@ -164,6 +181,7 @@ const SCREENS = [
 // white. Angle 80deg (a touch anti-clockwise of horizontal). The peak sand is light.
 const SHOWCASE_GRADS = [
   "linear-gradient(80deg, #FFFFFF 0%, #F8F3E9 100%)", // Discover: white -> light
+  "linear-gradient(80deg, #F8F3E9 0%, #F4EADB 50%, #F8F3E9 100%)", // Diary: soft peak, edges match Discover's right and Explore's left
   "linear-gradient(80deg, #F8F3E9 0%, #F5EDDE 45%, #F9F5EC 100%)", // Explore: peak
   "linear-gradient(80deg, #F9F5EC 0%, #FFFFFF 52%, #FFFFFF 100%)", // Save: into white
   "linear-gradient(80deg, #FFFFFF 0%, #F6EFE1 100%)", // Reviews: white -> light
@@ -289,7 +307,11 @@ function AppShowcase() {
               <h3 className="mb-2.5 font-serif text-2xl leading-tight text-[#1a1a1a]">{screen.title}</h3>
               <p className="mb-8 text-sm leading-relaxed text-[#585858]">{screen.description}</p>
               <div className="mt-auto flex justify-center">
-                <PhoneShot src={screen.image} alt={screen.title} className="w-60 sm:w-64" />
+                {screen.demo ? (
+                  <DiaryDemo className="w-60 sm:w-64" />
+                ) : (
+                  <PhoneShot src={screen.image!} alt={screen.title} className="w-60 sm:w-64" />
+                )}
               </div>
             </div>
           ))}
