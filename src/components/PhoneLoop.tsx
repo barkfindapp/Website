@@ -42,6 +42,15 @@ export default function PhoneLoop({
   const [idx, setIdx] = useState(0);
   const [bump, setBump] = useState(0);
 
+  // Remember the frame we just left. The incoming frame then cross-fades in on
+  // top of it, so there is always a fully opaque screenshot underneath. Fading
+  // both at once (old out, new in) dips through the card background at the
+  // midpoint, which reads as a flicker.
+  const prevIdxRef = useRef(0);
+  useEffect(() => {
+    prevIdxRef.current = idx;
+  }, [idx]);
+
   // Start advancing only once the card is on screen.
   useEffect(() => {
     const el = rootRef.current;
@@ -89,17 +98,28 @@ export default function PhoneLoop({
         className="absolute overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B74217]"
         style={{ left: "3.9%", right: "3.9%", top: "1.55%", bottom: "1.55%", borderRadius: "11% / 5.3%" }}
       >
-        {frames.map((f, i) => (
-          <img
-            key={f.src}
-            src={f.src}
-            alt={i === idx ? f.alt : ""}
-            aria-hidden={i !== idx}
-            draggable={false}
-            loading={i === 0 ? "eager" : "lazy"}
-            className={`absolute inset-0 h-full w-full select-none object-cover object-top transition-opacity duration-500 ease-out ${i === idx ? "opacity-100" : "opacity-0"}`}
-          />
-        ))}
+        {frames.map((f, i) => {
+          const isCurrent = i === idx;
+          // The frame we just left stays fully opaque beneath the incoming one
+          // until the fade finishes, so the background never shows through.
+          const isLeaving = !isCurrent && i === prevIdxRef.current;
+          return (
+            <img
+              key={f.src}
+              src={f.src}
+              alt={isCurrent ? f.alt : ""}
+              aria-hidden={!isCurrent}
+              draggable={false}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="absolute inset-0 h-full w-full select-none object-cover object-top transition-opacity duration-700 ease-in-out [will-change:opacity] [backface-visibility:hidden]"
+              style={{
+                opacity: isCurrent || isLeaving ? 1 : 0,
+                zIndex: isCurrent ? 2 : isLeaving ? 1 : 0,
+              }}
+            />
+          );
+        })}
       </button>
 
       {/* Dynamic Island, drawn on top of the screenshots (which have none). */}
