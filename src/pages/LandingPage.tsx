@@ -4,7 +4,7 @@ import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
 import NearbyPlaces from "../components/NearbyPlaces";
 import MyloDemo from "../components/MyloDemo";
-import DiaryDemo from "../components/DiaryDemo";
+import PhoneLoop, { type Frame } from "../components/PhoneLoop";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 import { Lu, Paw, Chip, type CatKey } from "../components/chips";
@@ -125,7 +125,7 @@ type Screen = {
   title: string;
   description: string;
   image?: string;
-  demo?: boolean;
+  frames?: Frame[];
 };
 
 const SCREENS: Screen[] = [
@@ -133,15 +133,23 @@ const SCREENS: Screen[] = [
     id: "map",
     label: "Discover",
     title: "Find every dog-friendly spot near you",
-    description: "Interactive map with custom paw pins. Switch between map and list view. Filter by cafes, parks, pubs, vets, and more.",
-    image: "/media/showcase-discover.png",
+    description: "Interactive map with custom paw pins. Filter by cafes, pubs, beaches, parks, secure fields, and more, then switch between map and list view.",
+    frames: [
+      { src: "/media/showcase-discover-cafes.png", alt: "BarkFind map filtered to dog-friendly cafes near Weston-super-Mare" },
+      { src: "/media/showcase-discover-beaches.png", alt: "BarkFind map filtered to dog-friendly beaches near Weston-super-Mare" },
+      { src: "/media/showcase-discover-pubs.png", alt: "BarkFind map filtered to dog-friendly pubs near Weston-super-Mare" },
+      { src: "/media/showcase-discover-fields.png", alt: "BarkFind map filtered to secure dog fields near Weston-super-Mare" },
+    ],
   },
   {
     id: "diary",
-    label: "New · Diary",
+    label: "Dog Diary",
     title: "Every care date and vet trip, tracked",
     description: "Vaccinations, flea, tick and worming on one side; vet, groomer, daycare and training on the other. BarkFind holds the dates for each dog and shows you what's next, so nothing creeps up on you.",
-    demo: true,
+    frames: [
+      { src: "/media/showcase-diary-care.png", alt: "BarkFind Diary, Care tab" },
+      { src: "/media/showcase-diary-appointments.png", alt: "BarkFind Diary, Appointments tab" },
+    ],
   },
   {
     id: "explore",
@@ -307,8 +315,8 @@ function AppShowcase() {
               <h3 className="mb-2.5 font-serif text-2xl leading-tight text-[#1a1a1a]">{screen.title}</h3>
               <p className="mb-8 text-sm leading-relaxed text-[#585858]">{screen.description}</p>
               <div className="mt-auto flex justify-center">
-                {screen.demo ? (
-                  <DiaryDemo className="w-60 sm:w-64" />
+                {screen.frames ? (
+                  <PhoneLoop frames={screen.frames} className="w-60 sm:w-64" />
                 ) : (
                   <PhoneShot src={screen.image!} alt={screen.title} className="w-60 sm:w-64" />
                 )}
