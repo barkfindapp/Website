@@ -129,7 +129,7 @@ export default function ReactiveDogs() {
             </>,
           ]}
         />
-        <StoreButtons size="h-11 w-auto" className="flex flex-col items-start gap-3 sm:flex-row sm:items-center" />
+        <StoreButtons size="h-11 w-auto" className="flex flex-col items-start gap-3 sm:flex-row sm:items-center" location="reactive-dogs" />
       </Section>
 
       <Section title="Secure dog fields, when your dog needs total space">
@@ -228,7 +228,7 @@ export default function ReactiveDogs() {
             Free to browse the map and read any place's policy. Premium adds search built around your dog.
             {ANDROID_LIVE ? " iPhone and Android, UK only." : " iPhone, UK only."}
           </p>
-          <StoreButtons size="h-11 w-auto" className="flex flex-col items-start gap-3 sm:flex-row sm:items-center" />
+          <StoreButtons size="h-11 w-auto" className="flex flex-col items-start gap-3 sm:flex-row sm:items-center" location="reactive-dogs" />
         </div>
       </section>
     </PageShell>

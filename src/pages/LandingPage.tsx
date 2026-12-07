@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSeo, organizationSchema, softwareApplicationSchema, faqSchema } from "../lib/seo";
 import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton, StoreButtons } from "../components/StoreButtons";
+import { trackDownload } from "../lib/track";
 import NearbyPlaces from "../components/NearbyPlaces";
 import MyloDemo from "../components/MyloDemo";
 import PhoneLoop, { type Frame } from "../components/PhoneLoop";
@@ -62,13 +63,13 @@ function Hero() {
             {ANDROID_LIVE ? (
               ordered(
                 android,
-                <a key="ios" href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity">
+                <a key="ios" href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity" onClick={() => trackDownload("ios", "hero")}>
                   <img src="/app-store-badge.svg" alt="Download on the App Store" className="h-[52px] w-auto" />
                 </a>,
-                <GooglePlayButton key="play" className="h-[52px] w-auto" />,
+                <GooglePlayButton key="play" className="h-[52px] w-auto" location="hero" />,
               )
             ) : (
-              <a href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity">
+              <a href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity" onClick={() => trackDownload("ios", "hero")}>
                 <img src="/app-store-badge.svg" alt="Download on the App Store" className="h-[52px] w-auto" />
               </a>
             )}
@@ -1128,7 +1129,7 @@ function DownloadCTA() {
               <span className="h-10 w-px bg-white/25" />
             </div>
             {/* Store badges: stacked beside the QR on desktop, a row on phones */}
-            <StoreButtons size="h-[54px] w-auto" className="flex flex-col items-center gap-3.5 sm:flex-row md:flex-col md:items-stretch" />
+            <StoreButtons size="h-[54px] w-auto" className="flex flex-col items-center gap-3.5 sm:flex-row md:flex-col md:items-stretch" location="final-cta" />
           </div>
         </div>
       </div>

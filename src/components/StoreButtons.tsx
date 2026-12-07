@@ -1,5 +1,6 @@
 import { PLAY_STORE_URL, APP_STORE_URL, ANDROID_LIVE } from "../data/launch";
 import { useIsAndroid } from "../lib/platform";
+import { trackDownload } from "../lib/track";
 
 // Official "Get it on Google Play" badge (public/google-play-badge.png, taken
 // from Google's own badge resource and kept unaltered, as the guidelines
@@ -10,13 +11,20 @@ export function GooglePlayButton({
   className = "h-[52px] w-auto",
   wrapClassName = "inline-flex items-center hover:opacity-90 transition-opacity",
   label = "Get it on Google Play",
+  location = "other",
 }: {
   className?: string;
   wrapClassName?: string;
   label?: string;
+  location?: string;
 }) {
   return (
-    <a href={PLAY_STORE_URL} aria-label={label} className={wrapClassName}>
+    <a
+      href={PLAY_STORE_URL}
+      aria-label={label}
+      className={wrapClassName}
+      onClick={() => trackDownload("android", location)}
+    >
       <img src="/google-play-badge.png" alt={label} className={className} />
     </a>
   );
@@ -26,12 +34,19 @@ export function GooglePlayButton({
 export function AppStoreButton({
   className = "h-[52px] w-auto",
   wrapClassName = "inline-flex items-center hover:opacity-90 transition-opacity",
+  location = "other",
 }: {
   className?: string;
   wrapClassName?: string;
+  location?: string;
 }) {
   return (
-    <a href={APP_STORE_URL} aria-label="Download on the App Store" className={wrapClassName}>
+    <a
+      href={APP_STORE_URL}
+      aria-label="Download on the App Store"
+      className={wrapClassName}
+      onClick={() => trackDownload("ios", location)}
+    >
       <img src="/app-store-badge.svg" alt="Download on the App Store" className={className} />
     </a>
   );
@@ -44,12 +59,14 @@ export function AppStoreButton({
 export function StoreButtons({
   size = "h-[52px] w-auto",
   className = "flex flex-col items-center gap-4 sm:flex-row",
+  location = "other",
 }: {
   size?: string;
   className?: string;
+  location?: string;
 }) {
   const android = useIsAndroid();
-  const ios = <AppStoreButton key="ios" className={size} />;
-  const play = <GooglePlayButton key="play" className={size} />;
+  const ios = <AppStoreButton key="ios" className={size} location={location} />;
+  const play = <GooglePlayButton key="play" className={size} location={location} />;
   return <div className={className}>{ANDROID_LIVE ? (android ? [play, ios] : [ios, play]) : ios}</div>;
 }
