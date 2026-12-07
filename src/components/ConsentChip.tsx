@@ -60,7 +60,10 @@ export default function ConsentChip() {
     setConsent(value);
     setIsOn(value === "granted");
     setShown(false);
-    window.setTimeout(() => setVisible(false), 250);
+    window.setTimeout(() => {
+      setVisible(false);
+      window.dispatchEvent(new Event("bf:consent-closed"));
+    }, 250);
   };
 
   return (
