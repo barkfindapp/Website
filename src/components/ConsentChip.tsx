@@ -35,6 +35,8 @@ export default function ConsentChip() {
   const [visible, setVisible] = useState(false);
   const [shown, setShown] = useState(false); // drives the slide/fade in
 
+  // Show on first visit (no stored choice). Also re-openable any time via the
+  // "Cookie settings" link in the footer, which dispatches "bf:open-consent".
   useEffect(() => {
     let stored: string | null = null;
     try {
@@ -42,11 +44,13 @@ export default function ConsentChip() {
     } catch {
       // ignore
     }
-    if (stored === "granted" || stored === "denied") return; // already chosen
-    setVisible(true);
-    // Next frame, add the "in" state so it eases in rather than popping.
-    const raf = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(raf);
+    const open = () => {
+      setVisible(true);
+      requestAnimationFrame(() => setShown(true));
+    };
+    if (stored !== "granted" && stored !== "denied") open();
+    window.addEventListener("bf:open-consent", open);
+    return () => window.removeEventListener("bf:open-consent", open);
   }, []);
 
   if (!visible) return null;
