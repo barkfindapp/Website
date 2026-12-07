@@ -12,9 +12,10 @@
       plausible.init()
     </script>
     <!-- Google Tag Manager, with Consent Mode v2. Analytics storage defaults to
-         denied, so GTM loads but sets no analytics cookies until the visitor
-         allows it via the consent chip (ConsentChip.tsx). A previous 'granted'
-         choice is honoured here on load, so repeat visitors are not re-asked. -->
+         granted, so GTM tracks from the first visit. A visitor can switch
+         analytics off at any time via the footer "Cookie settings" link
+         (ConsentChip.tsx); that choice is stored and honoured here on load. Ad
+         storage stays denied: this is analytics, not advertising. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -26,10 +27,9 @@
           ad_storage: 'denied',
           ad_user_data: 'denied',
           ad_personalization: 'denied',
-          analytics_storage: choice === 'granted' ? 'granted' : 'denied',
+          analytics_storage: choice === 'denied' ? 'denied' : 'granted',
           functionality_storage: 'granted',
-          security_storage: 'granted',
-          wait_for_update: 500
+          security_storage: 'granted'
         });
       })();
     </script>

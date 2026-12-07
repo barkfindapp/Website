@@ -171,10 +171,9 @@ export default function PrivacyPolicy() {
             sent to it.
           </p>
           <p>
-            We also use Google Tag Manager on the website to load Google's analytics tags, which can set cookies.
-            These are off by default: when you first visit, a small prompt asks whether to allow analytics cookies,
-            and none are set unless you choose Allow. You can change your choice at any time from the Cookie
-            settings link in the footer.
+            We also use Google Tag Manager on the website to load Google's analytics tags, which may set cookies to
+            measure how the site is used. This is for analytics only, not advertising, and you can switch it off at
+            any time from the Cookie settings link in the footer.
           </p>
         </Section>
 
