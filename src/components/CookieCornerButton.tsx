@@ -30,8 +30,23 @@ function luminanceAt(x: number, y: number): number {
   return 1; // nothing painted: assume light
 }
 
+// Left edge of the body text: the content container is centred with a max
+// width, so on wide screens the text starts well inside the viewport. Measure
+// the real container's content box and line the button up with it, falling
+// back to the known max-w-6xl (1152px) + px-6 (24px) gutter.
+function textLeftEdge(): number {
+  const el = document.querySelector(".max-w-6xl");
+  if (el) {
+    const rect = el.getBoundingClientRect();
+    const paddingLeft = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+    return Math.max(rect.left + paddingLeft, 16);
+  }
+  return Math.max((window.innerWidth - 1152) / 2 + 24, 16);
+}
+
 export default function CookieCornerButton() {
   const [onDark, setOnDark] = useState(true); // white by default, safe over a dark hero
+  const [left, setLeft] = useState(16);
   const [hidden, setHidden] = useState(false);
   const raf = useRef(0);
 
@@ -43,6 +58,7 @@ export default function CookieCornerButton() {
       const x = Math.round(window.innerWidth / 2);
       const y = window.innerHeight - 28;
       setOnDark(luminanceAt(x, y) < 0.55);
+      setLeft(textLeftEdge());
     };
     const onScroll = () => {
       cancelAnimationFrame(raf.current);
@@ -72,8 +88,8 @@ export default function CookieCornerButton() {
       type="button"
       aria-label="Cookie settings"
       onClick={() => window.dispatchEvent(new Event("bf:open-consent"))}
-      style={{ color: onDark ? "#ffffff" : "#1a1a1a" }}
-      className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-1.5 font-sans text-[11px] leading-none opacity-60 transition-opacity duration-200 hover:opacity-100 focus:outline-none focus-visible:opacity-100 motion-reduce:transition-none"
+      style={{ color: onDark ? "#ffffff" : "#1a1a1a", left: `${left}px` }}
+      className="fixed bottom-4 z-50 inline-flex items-center gap-1.5 font-sans text-[11px] leading-none opacity-60 transition-opacity duration-200 hover:opacity-100 focus:outline-none focus-visible:opacity-100 motion-reduce:transition-none"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
