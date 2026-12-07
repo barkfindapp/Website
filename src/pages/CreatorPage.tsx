@@ -139,7 +139,7 @@ function CreatorContent({ creator }: { creator: Creator }) {
                     <p className="text-white text-sm mb-4">
                       This code works on iPhone. On Android, download BarkFind from Google Play and start the 14-day free trial.
                     </p>
-                    <GooglePlayButton className="h-[52px] w-auto" />
+                    <GooglePlayButton className="h-[52px] w-auto" location="creator" />
                   </div>
                 ) : (
                   <div className="rounded-2xl bg-ink p-5">

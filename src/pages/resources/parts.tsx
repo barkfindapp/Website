@@ -56,7 +56,7 @@ export function DownloadCta({ placeCount }: { placeCount?: number }) {
         {adds} {note}
       </p>
       {LAUNCHED ? (
-        <StoreButtons size="h-11 w-auto" className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center" />
+        <StoreButtons size="h-11 w-auto" className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center" location="resources" />
       ) : (
         <a
           href="/#download"

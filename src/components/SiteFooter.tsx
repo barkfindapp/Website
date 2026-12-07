@@ -1,5 +1,6 @@
 import { ANDROID_LIVE, APP_STORE_URL } from "../data/launch";
 import { GooglePlayButton } from "./StoreButtons";
+import { trackDownload } from "../lib/track";
 
 // The shared site footer (homepage and every PageShell page). An inset black
 // panel with a curved top edge, mirroring the hero's curved bottom. The link
@@ -107,10 +108,10 @@ export default function SiteFooter() {
         <div className="mx-auto mt-12 flex max-w-6xl flex-col-reverse items-center justify-between gap-6 border-t border-white/10 px-6 pt-6 sm:flex-row">
           <p className="text-xs text-center text-white/45 sm:text-left">© {new Date().getFullYear()} BarkFind. All rights reserved.</p>
           <div className="flex items-center gap-3">
-            <a href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity">
+            <a href={APP_STORE_URL} aria-label="Download on the App Store" className="inline-block hover:opacity-90 transition-opacity" onClick={() => trackDownload("ios", "footer")}>
               <img src="/app-store-badge.svg" alt="Download on the App Store" className="h-10 w-auto" />
             </a>
-            {ANDROID_LIVE && <GooglePlayButton className="h-10 w-auto" />}
+            {ANDROID_LIVE && <GooglePlayButton className="h-10 w-auto" location="footer" />}
           </div>
         </div>
       </div>
