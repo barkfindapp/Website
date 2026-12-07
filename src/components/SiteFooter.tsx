@@ -45,6 +45,7 @@ const COLUMNS: Col[] = [
     links: [
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
+      { label: "Cookie settings", href: "#cookie-settings" },
       { label: "Delete account", href: "/delete-account" },
     ],
   },
@@ -81,7 +82,20 @@ export default function SiteFooter() {
                 <ul className="flex flex-col gap-2.5 text-sm">
                   {col.links.map((l) => (
                     <li key={l.href}>
-                      <a href={l.href} className="text-white/60 transition-colors hover:text-white">{l.label}</a>
+                      <a
+                        href={l.href}
+                        onClick={
+                          l.href === "#cookie-settings"
+                            ? (e) => {
+                                e.preventDefault();
+                                window.dispatchEvent(new Event("bf:open-consent"));
+                              }
+                            : undefined
+                        }
+                        className="text-white/60 transition-colors hover:text-white"
+                      >
+                        {l.label}
+                      </a>
                     </li>
                   ))}
                 </ul>

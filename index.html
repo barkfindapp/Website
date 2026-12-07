@@ -11,6 +11,29 @@
       window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
       plausible.init()
     </script>
+    <!-- Google Tag Manager, with Consent Mode v2. Analytics storage defaults to
+         denied, so GTM loads but sets no analytics cookies until the visitor
+         allows it via the consent chip (ConsentChip.tsx). A previous 'granted'
+         choice is honoured here on load, so repeat visitors are not re-asked. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      (function () {
+        var choice = null;
+        try { choice = localStorage.getItem('bf-analytics-consent'); } catch (e) {}
+        gtag('consent', 'default', {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: choice === 'granted' ? 'granted' : 'denied',
+          functionality_storage: 'granted',
+          security_storage: 'granted',
+          wait_for_update: 500
+        });
+      })();
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K7KDMNHT"></script>
     <title>BarkFind: Dog-friendly places, found in seconds.</title>
     <meta name="description" content="BarkFind is a UK app for finding dog-friendly places reviewed by dog owners: cafes, pubs, parks, restaurants and more on one map." />
     <link rel="canonical" href="https://www.barkfind.com/" />
@@ -36,6 +59,8 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K7KDMNHT" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

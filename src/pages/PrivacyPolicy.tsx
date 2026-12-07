@@ -170,6 +170,12 @@ export default function PrivacyPolicy() {
             country. It sets no cookies, does not identify you, and no email address or other personal data is
             sent to it.
           </p>
+          <p>
+            We also use Google Tag Manager on the website to load Google's analytics tags, which can set cookies.
+            These are off by default: when you first visit, a small prompt asks whether to allow analytics cookies,
+            and none are set unless you choose Allow. You can change your choice at any time from the Cookie
+            settings link in the footer.
+          </p>
         </Section>
 
         <Section title="Photos on our guides">
