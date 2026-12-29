@@ -51,8 +51,8 @@ function Hero() {
           </div>
 
           <h1 className="font-serif text-4xl md:text-5xl lg:text-[3.75rem] text-[#1a1a1a] leading-[1.1] mb-5 tracking-tight">
-            Be the first to explore<br />
-            <span className="text-[#B74217] italic">every dog-friendly place.</span>
+            Find dog-friendly places<br />
+            <span className="text-[#B74217] italic">near you.</span>
           </h1>
 
           <p className="text-lg text-[#585858] mb-9 max-w-xl mx-auto md:mx-0 leading-relaxed">

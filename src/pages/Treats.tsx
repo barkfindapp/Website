@@ -207,7 +207,7 @@ export default function Treats() {
           onClick={() => trackDownloadClick(downloadHref, "body")}
           className="inline-flex items-center justify-center mt-1 px-7 py-3.5 rounded-full bg-[#B74217] text-white font-bold text-sm hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/25 self-start"
         >
-          Start free trial
+          Get the free app
         </a>
       </Section>
     </PageShell>

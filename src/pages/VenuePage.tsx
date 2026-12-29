@@ -176,7 +176,7 @@ function Content({ place }: { place: Place }) {
             onClick={() => trackDownloadClick(downloadHref, "venue")}
             className="mt-4 inline-flex items-center rounded-full bg-[#B74217] px-6 py-3 font-bold text-white shadow-sm shadow-[#B74217]/30 transition-colors hover:bg-[#333333]"
           >
-            Start free trial
+            Get the free app
           </a>
         </div>
       </div>
