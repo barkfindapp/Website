@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { REVIEW_EXCLUSIONS } from "./_lib/review-exclusions";
 
 // One venue-data endpoint (kept to one serverless function, the Hobby plan caps
 // a deployment at 12):
@@ -11,15 +12,15 @@ import { join } from "node:path";
 // read once per server instance. Not a JSON import, so @vercel/node need not
 // type the whole file.
 type Rec = Record<string, unknown> & { id: string; slug: string };
-let idx: { byId: Map<string, Rec>; bySlug: Map<string, Rec> } | null = null;
+let idx: { byId: Map<string, Rec>; bySlug: Map<string, Rec>; all: Rec[] } | null = null;
 function index() {
   if (idx) return idx;
   try {
     const raw = readFileSync(join(process.cwd(), "src", "data", "generated", "places.json"), "utf8");
     const arr = JSON.parse(raw) as Rec[];
-    idx = { byId: new Map(arr.map((p) => [p.id, p])), bySlug: new Map(arr.map((p) => [p.slug, p])) };
+    idx = { byId: new Map(arr.map((p) => [p.id, p])), bySlug: new Map(arr.map((p) => [p.slug, p])), all: arr };
   } catch {
-    idx = { byId: new Map(), bySlug: new Map() };
+    idx = { byId: new Map(), bySlug: new Map(), all: [] };
   }
   return idx;
 }
@@ -87,6 +88,23 @@ function renderVenue(p: Record<string, unknown>): string {
     `<script>window.__PLACE__=${JSON.stringify(p).replace(/</g, "\\u003c")}</script>`,
   ].join("\n    ");
 
+  const reviews = Array.isArray(p.reviews) ? (p.reviews as Review[]) : [];
+  const nearby = Array.isArray(p.nearby) ? (p.nearby as Nearby[]) : [];
+  const reviewsHtml = reviews.length
+    ? `<section><h2>BarkFind reviews</h2>` +
+      reviews
+        .map((r) => `<blockquote>${esc(r.review_text)}</blockquote>` + (r.paw_rating != null ? `<p>Rated ${esc(r.paw_rating)} out of 5 paws</p>` : ""))
+        .join("") +
+      `</section>`
+    : "";
+  const nearbyHtml = nearby.length
+    ? `<section><h2>Dogs are welcome nearby too</h2><ul>` +
+      nearby
+        .map((n) => `<li><a href="/place/${esc(n.slug)}">${esc(n.name)}</a>${n.categoryLabel ? ` \u00b7 ${esc(n.categoryLabel)}` : ""} \u00b7 ${esc(n.miles)} miles</li>`)
+        .join("") +
+      `</ul></section>`
+    : "";
+
   const content =
     `<main style="max-width:640px;margin:40px auto;padding:0 24px;font-family:system-ui,sans-serif">` +
     `<h1>${esc(name)}</h1>` +
@@ -94,6 +112,8 @@ function renderVenue(p: Record<string, unknown>): string {
     (policyLine ? `<p>${esc(policyLine)}</p>` : "") +
     (amenities.length ? `<ul>${amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : "") +
     (address ? `<p>${esc(address)}</p>` : "") +
+    reviewsHtml +
+    nearbyHtml +
     `<p><a href="/discover">More dog-friendly places on BarkFind</a></p>` +
     `</main>`;
 
@@ -148,6 +168,80 @@ function band(d: number) {
 // secure fields), so the carousel is interleaved across these instead.
 const DEST = ["pub", "cafe", "park", "beach", "restaurant", "bar"];
 
+const KM_PER_MILE = 1.609344;
+
+type Review = { paw_rating: number | null; review_text: string; created_at: string };
+type Nearby = { slug: string; name: string; categoryLabel: string | null; miles: number };
+type Extras = {
+  reviews: Review[]; // up to two independent reviews, newest first
+  reviewsAnyApproved: boolean; // any approved review with text exists (incl. connected accounts)
+  reviewsFailed: boolean; // the review lookup could not run
+  nearby: Nearby[];
+};
+
+// Up to three dog-welcoming destinations within five miles, nearest first, from
+// the same build-time places.json. Straight-line distance; excludes this venue.
+function nearbyFor(place: Record<string, unknown>): Nearby[] {
+  const lat = place.lat, lng = place.lng;
+  if (lat == null || lng == null) return [];
+  const self = String(place.id ?? "");
+  const out: Nearby[] = [];
+  for (const r of index().all) {
+    if (String(r.id) === self) continue;
+    const pol = r.policy as { kind?: string } | null;
+    if (!pol || pol.kind !== "welcome") continue;
+    if (!DEST.includes(String(r.category ?? ""))) continue;
+    if (r.lat == null || r.lng == null) continue;
+    const miles = haversine(Number(lat), Number(lng), Number(r.lat), Number(r.lng)) / KM_PER_MILE;
+    if (miles > 5) continue;
+    out.push({
+      slug: String(r.slug),
+      name: String(r.name),
+      categoryLabel: (r.categoryLabel as string | null) ?? null,
+      miles: Math.round(miles * 10) / 10,
+    });
+  }
+  out.sort((a, b) => a.miles - b.miles);
+  return out.slice(0, 3);
+}
+
+// Reviews and nearby for one venue, fetched at request time. Reviews are the
+// venue's own approved reviews with text, connected accounts removed, so none of
+// the founder's or family's reviews ever appear as independent ones. Only the
+// rating, text and date reach the browser: never the user id or any name.
+async function venueExtras(place: Record<string, unknown>): Promise<Extras> {
+  const nearby = nearbyFor(place);
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return { reviews: [], reviewsAnyApproved: false, reviewsFailed: true, nearby };
+  }
+  try {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await supabase
+      .from("reviews")
+      .select("paw_rating,review_text,created_at,user_id")
+      .eq("location_id", String(place.id ?? ""))
+      .eq("status", "approved")
+      .not("review_text", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw error;
+
+    const rows = (data ?? []) as Record<string, unknown>[];
+    const withText = rows.filter((r) => String(r.review_text ?? "").trim().length > 0);
+    const visible = withText.filter((r) => !REVIEW_EXCLUSIONS.includes(String(r.user_id ?? "")));
+    const reviews: Review[] = visible.slice(0, 2).map((r) => ({
+      paw_rating: r.paw_rating == null ? null : Number(r.paw_rating),
+      review_text: String(r.review_text),
+      created_at: String(r.created_at),
+    }));
+    return { reviews, reviewsAnyApproved: withText.length > 0, reviewsFailed: false, nearby };
+  } catch {
+    return { reviews: [], reviewsAnyApproved: false, reviewsFailed: true, nearby };
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Server-rendered HTML for /place/:slug (rewritten here as ?page=<slug>).
   const page = String(req.query.page ?? "").trim();
@@ -160,8 +254,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         `<!doctype html><meta charset="utf-8" /><title>Not found | BarkFind</title><p>That place is not on BarkFind. <a href="/discover">Browse Discover</a>.</p>`
       );
     }
-    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=86400, stale-while-revalidate=604800");
-    return res.status(200).send(renderVenue(place));
+    const extras = await venueExtras(place);
+    // Shorter shared cache so a removed review clears within the hour, not days.
+    res.setHeader("Cache-Control", extras.reviewsFailed ? "public, s-maxage=300" : "public, s-maxage=3600, stale-while-revalidate=3600");
+    return res.status(200).send(renderVenue({ ...place, ...extras }));
   }
 
   // Single venue by slug (JSON, used for client-side navigation to /place/:slug).
@@ -169,8 +265,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (slug) {
     const place = index().bySlug.get(slug);
     if (!place) return res.status(404).json({ error: "not found" });
-    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=86400, stale-while-revalidate=604800");
-    return res.status(200).json({ place });
+    const extras = await venueExtras(place);
+    res.setHeader("Cache-Control", extras.reviewsFailed ? "public, s-maxage=300" : "public, s-maxage=3600, stale-while-revalidate=3600");
+    return res.status(200).json({ place: { ...place, ...extras } });
   }
 
   // Otherwise the "near you" carousel. A visitor can set their own location
