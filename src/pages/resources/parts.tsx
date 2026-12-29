@@ -36,19 +36,16 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 // The single download call to action. Before launch it points at the early
 // access form on the homepage; flipping LAUNCHED in src/data/launch.ts on
 // release day switches it to the App Store with no change here.
-// `placeCount` (guide pages) names how many places the app covers in that town.
 // The website is free reading; the app adds search, Mylo and recommendations, so
 // this says what the app adds rather than suggesting the two are the same thing.
-export function DownloadCta({ placeCount }: { placeCount?: number }) {
+export function DownloadCta() {
   const note = LAUNCHED
     ? ANDROID_LIVE
       ? "Free to download on iPhone and Android."
       : "Free to download on iPhone."
     : "BarkFind is coming to iPhone soon.";
-  // No claim that every place has reviews or a Mylo verdict.
-  const adds = placeCount
-    ? `Opening times and dog policies for ${placeCount === 1 ? "the 1 place" : `all ${placeCount}`}, plus Mylo, are in the app.`
-    : "Opening times and dog policies for every place, plus Mylo, are in the app.";
+  // No claim that every place has reviews or a Mylo verdict, or that coverage is complete.
+  const adds = "Search and Mylo are in the app, along with opening times and dog policies where BarkFind has them.";
   return (
     <aside id="get-the-app" className="mt-14 scroll-mt-24 rounded-2xl bg-[#FAEFD1] px-6 py-8 md:px-10 md:py-10">
       <h2 className="font-serif text-2xl md:text-3xl text-[#1a1a1a] mb-3">The full picture is in the app</h2>

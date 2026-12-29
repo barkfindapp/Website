@@ -389,7 +389,7 @@ function GuidePage({ guide }: { guide: Guide }) {
         <a href="/dog-friendly" className={SEE_ALL}>All dog-friendly town guides</a>
         <a href={METHOD_PATH} className={SEE_ALL}>How our town guides are made</a>
       </p>
-      <DownloadCta placeCount={guide.venueCount} />
+      <DownloadCta />
     </PageShell>
   );
 }

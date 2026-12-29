@@ -19,7 +19,7 @@ import { useSeo, faqSchema, breadcrumbSchema, organizationSchema } from "../lib/
 const FAQ: { q: string; a: string }[] = [
   {
     q: "What makes somewhere good for a reactive dog, not just dog-friendly?",
-    a: "Tolerating dogs and suiting a reactive one are different things. A reactive dog needs room between tables, a corner away from the door, sightlines so nothing appears without warning, and ideally space outside where another dog is not about to walk straight past. BarkFind helps you work that out before you set off, as far as the venue's dog policy and other owners' reviews can tell you. The policy and any council restrictions are on every place; the finer detail, like a quiet corner or room between tables, is there when an owner who has been has added it.",
+    a: "Tolerating dogs and suiting a reactive one are different things. A reactive dog needs room between tables, a corner away from the door, sightlines so nothing appears without warning, and ideally space outside where another dog is not about to walk straight past. BarkFind helps you work that out before you set off, as far as the venue's dog policy and other owners' reviews can tell you. The dog policy and any council restrictions are shown where BarkFind has them. Finer detail, like a quiet corner or room between tables, is there when an owner who has been has added it.",
   },
   {
     q: "Can I find places with space away from other dogs?",
