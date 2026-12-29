@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { REVIEW_EXCLUSIONS } from "./_lib/review-exclusions";
+import { REVIEW_EXCLUSIONS } from "./_lib/review-exclusions.js";
 
 // One venue-data endpoint (kept to one serverless function, the Hobby plan caps
 // a deployment at 12):
