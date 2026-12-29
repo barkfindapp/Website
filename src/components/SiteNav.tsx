@@ -23,7 +23,7 @@ const NAV_MENUS: NavMenu[] = [
     label: "Discover",
     items: [
       { label: "Town guides", href: "/dog-friendly", desc: "Dog-friendly places, town by town" },
-      { label: "For reactive dogs", href: "/reactive-dogs", desc: "Places with space and calm corners" },
+      { label: "For reactive dogs", href: "/reactive-dogs", desc: "Places that suit a reactive dog, not just allow one" },
       { label: "News", href: "/news", desc: "Dog-friendly news and changes" },
       { label: "All of Discover", href: "/discover", desc: "Guides, news and more" },
     ],
