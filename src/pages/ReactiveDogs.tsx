@@ -19,7 +19,7 @@ import { useSeo, faqSchema, breadcrumbSchema, organizationSchema } from "../lib/
 const FAQ: { q: string; a: string }[] = [
   {
     q: "What makes somewhere good for a reactive dog, not just dog-friendly?",
-    a: "Tolerating dogs and suiting a reactive one are different things. A reactive dog needs room between tables, a corner away from the door, sightlines so nothing appears without warning, and ideally space outside where another dog is not about to walk straight past. BarkFind is built to tell you those things before you set off, from the venue's own policy and from what other owners found when they turned up.",
+    a: "Tolerating dogs and suiting a reactive one are different things. A reactive dog needs room between tables, a corner away from the door, sightlines so nothing appears without warning, and ideally space outside where another dog is not about to walk straight past. BarkFind helps you work that out before you set off, as far as the venue's dog policy and other owners' reviews can tell you. The policy and any council restrictions are on every place; the finer detail, like a quiet corner or room between tables, is there when an owner who has been has added it.",
   },
   {
     q: "Can I find places with space away from other dogs?",
@@ -51,7 +51,7 @@ export default function ReactiveDogs() {
   useSeo({
     title: "Dog-friendly places for reactive dogs | BarkFind",
     description:
-      "Reactive dogs need space, quiet corners and somewhere other dogs are not about to walk past. BarkFind helps you find places that genuinely suit a reactive dog, not just tolerate one.",
+      "BarkFind helps reactive-dog owners find places that suit their dog, using each venue's dog policy and reviews from owners who have been, not just a 'dogs welcome' sign.",
     path: "/reactive-dogs",
     jsonLd: [organizationSchema, breadcrumbSchema([
       { name: "Home", path: "/" },
@@ -63,7 +63,7 @@ export default function ReactiveDogs() {
     <PageShell
       eyebrow="For reactive dogs"
       title="Places that suit a reactive dog, not just tolerate one"
-      subtitle="A reactive dog cannot settle just anywhere. BarkFind helps you find the places that work: room to spread out, a corner away from the door, and space where another dog is not about to appear."
+      subtitle="A reactive dog cannot settle just anywhere. BarkFind helps you find places that suit one, using each venue's dog policy and reviews from owners who have been, who often note the things that matter: room to spread out, a corner away from the door, space where another dog is not about to appear."
     >
       <Section title="Why this is the thing we care about most">
         <p>
