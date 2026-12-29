@@ -86,7 +86,7 @@ export default function SiteNav() {
 
         <div className="flex items-center gap-2">
           <a href={downloadHref} onClick={() => trackDownloadClick(downloadHref, "header")} className="hidden rounded-full bg-[#B74217] px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#B74217]/30 transition-colors hover:bg-[#9d3814] md:inline-flex">
-            Start free trial
+            Get the free app
           </a>
           <button
             className="rounded-full p-2 text-[#212121] md:hidden"
@@ -134,7 +134,7 @@ export default function SiteNav() {
               </div>
             </div>
           ))}
-          <a href={downloadHref} onClick={() => { trackDownloadClick(downloadHref, "header"); setMobileOpen(false); }} className="mt-5 block rounded-full bg-[#B74217] px-5 py-3 text-center text-sm font-bold text-white">Start free trial</a>
+          <a href={downloadHref} onClick={() => { trackDownloadClick(downloadHref, "header"); setMobileOpen(false); }} className="mt-5 block rounded-full bg-[#B74217] px-5 py-3 text-center text-sm font-bold text-white">Get the free app</a>
         </div>
       )}
     </header>
