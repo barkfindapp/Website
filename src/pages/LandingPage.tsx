@@ -56,7 +56,7 @@ function Hero() {
           </h1>
 
           <p className="text-lg text-[#585858] mb-9 max-w-xl mx-auto md:mx-0 leading-relaxed">
-            BarkFind is the community-powered map that helps you and your dog discover cafes, parks, pubs, and more, all reviewed by people who actually bring their dogs. Now on the App Store, free to download.
+            BarkFind is the community-powered map that helps you and your dog discover cafes, parks, pubs, and more, with reviews from people who bring their dogs. Free to download on iPhone and Android.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
@@ -367,7 +367,7 @@ const MYLO_POINTS = [
   },
   {
     title: "Real places, real ratings, never made up",
-    body: "Every suggestion comes from BarkFind's directory of genuinely dog-friendly places, each rated by real owners. Mylo never invents a name, address, or rating.",
+    body: "Every suggestion comes from BarkFind's directory of dog-friendly places. Mylo never invents a name, address, or rating.",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -449,7 +449,7 @@ const TRUST_CHIPS: TrustChip[] = [
   { label: "Made for reactive dogs", cat: "teal", icon: <Lu><path d="M20 13c0 5-3.5 7.5-7.7 8.9a.9.9 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z" /></Lu> },
   { label: "1,100+ towns and villages", cat: "woodland", selected: true, icon: <Lu><path d="M20 10c0 4.4-8 12-8 12s-8-7.6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Lu> },
   { label: "Seasonal beach rules included", cat: "teal", icon: <Lu><path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4" /><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3" /><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35" /><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14" /></Lu> },
-  { label: "Reviewed by dog owners", cat: "nature", icon: <Lu><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /></Lu> },
+  { label: "Reviews from dog owners", cat: "nature", icon: <Lu><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /></Lu> },
 ];
 
 // A continuous right-to-left marquee, rendered twice so the track loops
@@ -512,8 +512,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Paw Ratings & Verified Reviews",
-    description: "Every location is rated with paws (1-5) by real dog owners. Photos, verified amenities, and honest reviews you can actually trust.",
+    title: "Paw Ratings & Reviews",
+    description: "Dog owners rate places from 1 to 5 paws and leave reviews. Check what they found, along with photos and amenities, before you go.",
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -1168,7 +1168,7 @@ export default function LandingPage() {
   useSeo({
     title: "BarkFind: Dog-friendly places, found in seconds.",
     description:
-      "BarkFind is a UK app for finding dog-friendly places reviewed by dog owners: cafes, pubs, parks, restaurants and more on one map.",
+      "BarkFind is a UK app for finding dog-friendly places, with reviews from dog owners: cafes, pubs, parks, restaurants and more on one map.",
     path: "/",
     jsonLd: [organizationSchema, softwareApplicationSchema, faqSchema(FAQ_ITEMS)],
   });

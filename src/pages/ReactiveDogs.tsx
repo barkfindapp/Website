@@ -39,7 +39,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Do you cover my area?",
-    a: "Honestly, it depends where you are. Coverage is strongest around Weston-super-Mare, Bristol and Somerset, and thinner the further out you go, because real owners build it place by place. Check your area in the app. If a place you trust is missing, add it, and it is included once checked.",
+    a: "BarkFind has places across the UK, and more are added as owners suggest them. Check your area in the app. If a place you trust is missing, add it, and it is included once checked.",
   },
   {
     q: "How do you know a place is actually good, and not just letting dogs in?",
@@ -104,9 +104,8 @@ export default function ReactiveDogs() {
 
       <Section title="How BarkFind helps, specifically">
         <p>
-          Every place shows its real dog policy, any council restrictions, and what other owners found when
-          they visited, including photos of the actual space rather than the one good corner. So you can see
-          whether there is room before you commit the afternoon to it.
+          Place pages show the dog policy where BarkFind has it, any council restrictions on record, and reviews
+          where other owners have left them. So you can check a place before you commit the afternoon to it.
         </p>
         <Bullets
           items={[

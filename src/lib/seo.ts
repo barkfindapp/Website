@@ -136,7 +136,7 @@ export const softwareApplicationSchema: Record<string, unknown> = {
   // Google Play listing is live (ANDROID_LIVE in src/data/launch.ts).
   operatingSystem: ANDROID_LIVE ? "iOS, Android" : "iOS",
   description:
-    "BarkFind is a UK app for finding dog-friendly places, cafes, pubs, parks, restaurants and more, reviewed by dog owners on one map.",
+    "BarkFind is a UK app for finding dog-friendly places, cafes, pubs, parks, restaurants and more on one map, with reviews from dog owners.",
   url: SITE_URL,
   offers: [
     {

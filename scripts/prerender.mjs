@@ -136,7 +136,12 @@ async function run() {
         .waitForFunction(() => document.querySelector('link[rel="canonical"]'), { timeout: 15000 })
         .catch(() => {});
 
-      const html = await page.content();
+      let html = await page.content();
+      // No Smart App Banner where it would pull someone out of a task. Creator
+      // pages especially: the banner skips the offer code.
+      if (/^\/(with\/|creators|business\/(claim|manage)|confirmed|delete-account)/.test(route)) {
+        html = html.replace(/<meta name="apple-itunes-app"[^>]*>/, "");
+      }
       if (route === "/404") {
         await writeFile(join(DIST, "404.html"), `<!doctype html>\n${html}`);
       } else {
