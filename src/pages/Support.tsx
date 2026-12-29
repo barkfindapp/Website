@@ -42,7 +42,7 @@ export default function Support() {
 
       <Section title="Getting started">
         <QA q="How do I start using BarkFind?">
-          <p>BarkFind is on the App Store. You can browse without an account; create one when you want to review, save a place, add a dog profile or subscribe. New subscribers get a 14-day free trial.</p>
+          <p>BarkFind is on the App Store and Google Play. You can browse without an account; create one when you want to review, save a place, add a dog profile or subscribe. New subscribers get a 14-day free trial.</p>
         </QA>
         <QA q="Which devices are supported?">
           <p>{ANDROID_LIVE ? "BarkFind is on iPhone and Android, UK only." : "BarkFind is on iPhone (iOS). Android is on the way; register interest on our homepage to be notified when it launches."}</p>
@@ -51,17 +51,18 @@ export default function Support() {
 
       <Section title="Subscriptions & billing">
         <QA q="How does the free trial work?">
-          <p>New subscribers start a 14-day free trial. It's card-gated through Apple: you add a payment method to begin but you're charged £0 up front. If you don't cancel before it ends, it auto-renews into your chosen plan (Monthly £5.99 or Annual £39.99).</p>
+          <p>New subscribers start a 14-day free trial. It's set up through the App Store or Google Play: you add a payment method to begin but you're charged £0 up front. If you don't cancel before it ends, it auto-renews into your chosen plan (Monthly £5.99 or Annual £39.99).</p>
         </QA>
         <QA q="What happens when my trial ends?">
           <p>If you don't subscribe, BarkFind switches to read-only rather than locking you out. You keep your saved spots, your profile and dog profile, and your own reviews, and you can still read other people's reviews and leave new ones. You lose searching for new places, Ask Mylo, saving new favourites, and dog-profile recommendations until you subscribe.</p>
         </QA>
         <QA q="How do I cancel or manage my subscription?">
-          <p>Subscriptions are billed through your Apple App Store account. Manage or cancel any time via <strong>iPhone Settings → your name → Subscriptions → BarkFind</strong>. Deleting the app does not cancel your subscription.</p>
+          <p>On iPhone, subscriptions are billed through your Apple App Store account. Manage or cancel any time via <strong>iPhone Settings → your name → Subscriptions → BarkFind</strong>. Deleting the app does not cancel your subscription.</p>
           <p>On Android, subscriptions are billed through Google Play. Manage or cancel in the Google Play app: tap your profile picture, then Payments and subscriptions, then Subscriptions, then BarkFind.</p>
         </QA>
         <QA q="Can I get a refund?">
           <p>Refunds are handled by Apple under App Store policy. You can request one at <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener noreferrer" className="text-[#B74217] font-semibold hover:underline">reportaproblem.apple.com</a>.</p>
+          <p>On Android, refunds are handled by Google Play under its refund policy.</p>
         </QA>
       </Section>
 
@@ -84,7 +85,7 @@ export default function Support() {
         </QA>
       </Section>
 
-      <Section title="Mylo AI">
+      <Section title="Mylo">
         <QA q="What is Mylo?">
           <p>Mylo is BarkFind's AI assistant, included with your subscription. Ask it in plain English, "a quiet pub with a water bowl", and it finds matching places from BarkFind's rated directory.</p>
         </QA>

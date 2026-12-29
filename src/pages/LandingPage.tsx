@@ -85,13 +85,13 @@ function Hero() {
         <div className="flex-shrink-0 relative mx-auto w-[300px] md:w-[360px] lg:w-[420px]">
           {/* Two-phone group: map + Ask Mylo */}
           <img
-            src="/media/hero-group.png"
+            src="/media/hero-group.webp"
             alt="BarkFind app showing the map and the Ask Mylo assistant"
             className="relative w-full drop-shadow-2xl"
           />
           {/* Floating venue card */}
           <img
-            src="/media/hero-card.png"
+            src="/media/hero-card.webp"
             alt=""
             aria-hidden="true"
             className="absolute -left-6 sm:-left-12 top-10 w-40 sm:w-48 drop-shadow-xl pointer-events-none"
@@ -99,7 +99,7 @@ function Hero() {
           />
           {/* Floating search bar */}
           <img
-            src="/media/hero-search.png"
+            src="/media/hero-search.webp"
             alt=""
             aria-hidden="true"
             className="absolute -right-4 sm:-right-8 bottom-12 w-44 sm:w-56 drop-shadow-xl pointer-events-none"
@@ -116,7 +116,7 @@ function Hero() {
 
 // Plain flat screenshot with a soft drop shadow (no CSS device frame).
 function PhoneShot({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
-  return <img src={src} alt={alt} className={`drop-shadow-2xl ${className}`} />;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className={`drop-shadow-2xl ${className}`} />;
 }
 
 
@@ -136,10 +136,10 @@ const SCREENS: Screen[] = [
     title: "Find every dog-friendly spot near you",
     description: "Interactive map with custom paw pins. Filter by cafes, pubs, beaches, parks, secure fields, and more, then switch between map and list view.",
     frames: [
-      { src: "/media/showcase-discover-cafes.png", alt: "BarkFind map filtered to dog-friendly cafes near Weston-super-Mare" },
-      { src: "/media/showcase-discover-beaches.png", alt: "BarkFind map filtered to dog-friendly beaches near Weston-super-Mare" },
-      { src: "/media/showcase-discover-pubs.png", alt: "BarkFind map filtered to dog-friendly pubs near Weston-super-Mare" },
-      { src: "/media/showcase-discover-fields.png", alt: "BarkFind map filtered to secure dog fields near Weston-super-Mare" },
+      { src: "/media/showcase-discover-cafes.webp", alt: "BarkFind map filtered to dog-friendly cafes near Weston-super-Mare" },
+      { src: "/media/showcase-discover-beaches.webp", alt: "BarkFind map filtered to dog-friendly beaches near Weston-super-Mare" },
+      { src: "/media/showcase-discover-pubs.webp", alt: "BarkFind map filtered to dog-friendly pubs near Weston-super-Mare" },
+      { src: "/media/showcase-discover-fields.webp", alt: "BarkFind map filtered to secure dog fields near Weston-super-Mare" },
     ],
   },
   {
@@ -148,8 +148,8 @@ const SCREENS: Screen[] = [
     title: "Every care date and vet trip, tracked",
     description: "Vaccinations, flea, tick and worming on one side; vet, groomer, daycare and training on the other. BarkFind holds the dates for each dog and shows you what's next, so nothing creeps up on you.",
     frames: [
-      { src: "/media/showcase-diary-care.png", alt: "BarkFind Diary, Care tab" },
-      { src: "/media/showcase-diary-appointments.png", alt: "BarkFind Diary, Appointments tab" },
+      { src: "/media/showcase-diary-care.webp", alt: "BarkFind Diary, Care tab" },
+      { src: "/media/showcase-diary-appointments.webp", alt: "BarkFind Diary, Appointments tab" },
     ],
   },
   {
@@ -158,9 +158,9 @@ const SCREENS: Screen[] = [
     title: "Browse locations at a glance",
     description: "Rich listing cards with real photos, dual ratings (BarkFind + Google), distance, and verified amenity tags. Filter by what's near you, pick up where you left off, and swap between map and list.",
     frames: [
-      { src: "/media/showcase-explore-near.png", alt: "BarkFind Explore, dog-friendly places near you grouped by category" },
-      { src: "/media/showcase-explore-recent.png", alt: "BarkFind Explore, recently viewed places and trending searches" },
-      { src: "/media/showcase-explore-list.png", alt: "BarkFind Explore, dog-friendly beaches shown in list view" },
+      { src: "/media/showcase-explore-near.webp", alt: "BarkFind Explore, dog-friendly places near you grouped by category" },
+      { src: "/media/showcase-explore-recent.webp", alt: "BarkFind Explore, recently viewed places and trending searches" },
+      { src: "/media/showcase-explore-list.webp", alt: "BarkFind Explore, dog-friendly beaches shown in list view" },
     ],
   },
   {
@@ -169,8 +169,8 @@ const SCREENS: Screen[] = [
     title: "Build your go-to list",
     description: "Save your favourite spots and access them instantly, in a grid or a list. Plan walks, days out, and trips around places you trust.",
     frames: [
-      { src: "/media/showcase-save-grid.png", alt: "BarkFind saved places in grid view, 13 favourites" },
-      { src: "/media/showcase-save-list.png", alt: "BarkFind saved places in list view, each with a Google Verified badge" },
+      { src: "/media/showcase-save-grid.webp", alt: "BarkFind saved places in grid view, 13 favourites" },
+      { src: "/media/showcase-save-list.webp", alt: "BarkFind saved places in list view, each with a Google Verified badge" },
     ],
   },
   {
@@ -179,8 +179,8 @@ const SCREENS: Screen[] = [
     title: "Reviews from real dog owners",
     description: "Paw ratings, honest written reviews, and real photos from dog owners. Know what to expect before you arrive, then add your own.",
     frames: [
-      { src: "/media/showcase-reviews-list.png", alt: "BarkFind reviews from dog owners, with paw ratings and real photos" },
-      { src: "/media/showcase-reviews-write.png", alt: "Writing a BarkFind review: paw rating and the dog-friendly amenities you found" },
+      { src: "/media/showcase-reviews-list.webp", alt: "BarkFind reviews from dog owners, with paw ratings and real photos" },
+      { src: "/media/showcase-reviews-write.webp", alt: "Writing a BarkFind review: paw rating and the dog-friendly amenities you found" },
     ],
   },
   {
@@ -189,9 +189,9 @@ const SCREENS: Screen[] = [
     title: "A profile built around your dog",
     description: "Add breed, age, weight and temperament, plus how your dog behaves with people, reacts to wildlife and copes with noise. Your dog's profile is free, and it is what our recommendations are matched to.",
     frames: [
-      { src: "/media/showcase-dogprofile-mylo.png", alt: "BarkFind dog profile for Mylo, a Vizsla: name, breed, date of birth and size" },
-      { src: "/media/showcase-dogprofile-temperament.png", alt: "BarkFind dog profile temperament: noise sensitivity, behaviour around other dogs, wildlife and people" },
-      { src: "/media/showcase-dogprofile-ralph.png", alt: "BarkFind dog profile for Ralph, a cocker spaniel, showing a second dog on the same account" },
+      { src: "/media/showcase-dogprofile-mylo.webp", alt: "BarkFind dog profile for Mylo, a Vizsla: name, breed, date of birth and size" },
+      { src: "/media/showcase-dogprofile-temperament.webp", alt: "BarkFind dog profile temperament: noise sensitivity, behaviour around other dogs, wildlife and people" },
+      { src: "/media/showcase-dogprofile-ralph.webp", alt: "BarkFind dog profile for Ralph, a cocker spaniel, showing a second dog on the same account" },
     ],
   },
 ];
@@ -396,7 +396,7 @@ function Mylo() {
           {/* Heading */}
           <div className="text-center lg:col-start-2 lg:row-start-1 lg:text-left">
             <div className="mb-5 flex justify-center lg:justify-start">
-              <Chip label="New · AI Assistant" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
+              <Chip label="New · Ask Mylo" cat="rust" selected icon={<Lu><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6 7.7 7.7M16.3 16.3l2.1 2.1M18.4 5.6 16.3 7.7M7.7 16.3l-2.1 2.1" /></Lu>} />
             </div>
             <h2 className="mb-4 font-serif text-3xl md:text-4xl lg:text-5xl text-[#1a1a1a]">Meet Mylo</h2>
             <p className="mx-auto max-w-xl text-lg text-[#585858] leading-relaxed lg:mx-0">
@@ -485,7 +485,7 @@ function TrustBar() {
 
 const FEATURES = [
   {
-    title: "Mylo, your AI guide",
+    title: "Mylo, your guide",
     description: "Just tell Mylo what you and your dog need in plain English, “a quiet pub with a water bowl”, and it finds the right spots from BarkFind's rated directory.",
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
@@ -770,7 +770,7 @@ const STEPS = [
   {
     number: "01",
     title: "Download BarkFind",
-    description: "Get BarkFind free from the App Store. You can browse straight away, and make an account when you want to review or save a place.",
+    description: `Get BarkFind free from the App Store${ANDROID_LIVE ? " or Google Play" : ""}. You can browse straight away, and make an account when you want to review or save a place.`,
   },
   {
     number: "02",
@@ -1036,8 +1036,8 @@ function Testimonials() {
 // ─── FAQ ──────────────────────────────────────────────────────────────────────
 
 const FAQ_ITEMS = [
-  { q: "How do I get started?", a: "Download BarkFind free from the App Store. You can browse straight away, and make an account when you want to review or save a place." },
-  { q: "How does the free trial work?", a: "New subscribers get a 14-day free trial. It's card-gated through Apple: you add a payment method to begin, but you're charged £0 up front. After 14 days it auto-renews into your chosen plan (Monthly £5.99 or Annual £39.99) unless you cancel before then." },
+  { q: "How do I get started?", a: `Download BarkFind free from the App Store${ANDROID_LIVE ? " or Google Play" : ""}. You can browse straight away, and make an account when you want to review or save a place.` },
+  { q: "How does the free trial work?", a: "New subscribers get a 14-day free trial. It's set up through the App Store or Google Play: you add a payment method to begin, but you're charged £0 up front. After 14 days it auto-renews into your chosen plan (Monthly £5.99 or Annual £39.99) unless you cancel before then." },
   { q: "What happens after my trial ends?", a: "If you don't subscribe, BarkFind switches to read-only rather than locking you out. You keep your saved spots, your profile and dog profile, and your own reviews, and you can still read other people's reviews and leave new ones. You lose searching for new places, Ask Mylo, saving new favourites, and dog-profile recommendations until you subscribe." },
   { q: "Is BarkFind available on Android?", a: ANDROID_LIVE ? "Yes. BarkFind is on Google Play as well as the App Store, UK only, with the same prices and the same 14-day free trial." : "BarkFind is on iOS first. Android is on the roadmap and coming soon. Join the list on our homepage to be the first to know when it lands." },
   { q: "How are locations verified?", a: "Locations are verified through a combination of community reports, business owner claims, and our moderation team. A verified badge means the dog-friendly status has been confirmed." },

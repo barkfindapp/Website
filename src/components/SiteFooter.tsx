@@ -26,7 +26,7 @@ const COLUMNS: Col[] = [
     title: "Product",
     links: [
       { label: "Features", href: "/#features" },
-      { label: "Mylo AI", href: "/#mylo" },
+      { label: "Mylo", href: "/#mylo" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "Pricing", href: "/#pricing" },
       { label: "Treats", href: "/treats" },

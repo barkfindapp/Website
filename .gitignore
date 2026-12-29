@@ -30,7 +30,9 @@ public/screen-*-raw.png
 public/media/*
 !public/media/step-*.png
 !public/media/hero-*.png
+!public/media/hero-*.webp
 !public/media/showcase-*.png
+!public/media/showcase-*.webp
 !public/media/mylo-*.png
 !public/media/creator-*.jpg
 

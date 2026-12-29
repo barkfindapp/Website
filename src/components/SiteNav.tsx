@@ -12,7 +12,7 @@ const NAV_MENUS: NavMenu[] = [
     id: "product",
     label: "Product",
     items: [
-      { label: "Mylo AI", href: "/#mylo", desc: "The in-app guide that knows your dog" },
+      { label: "Mylo", href: "/#mylo", desc: "The in-app guide that knows your dog" },
       { label: "Features", href: "/#features", desc: "Everything BarkFind does" },
       { label: "How it works", href: "/#how-it-works", desc: "Up and running in two minutes" },
       { label: "Pricing", href: "/#pricing", desc: "Free to browse, simple plans" },
