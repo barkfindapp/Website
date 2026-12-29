@@ -12,7 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import PageShell from "../components/PageShell";
 import { useSeo } from "../lib/seo";
 import { LAUNCHED } from "../data/launch";
-import { useDownloadHref } from "../lib/platform";
+import { useDownloadHref, trackDownloadClick } from "../lib/platform";
 
 // Public publishable key, the same one committed in public/hq.html. It is
 // safe in the browser bundle: it grants only anon-level access, and the recovery
@@ -180,6 +180,7 @@ export default function ResetPassword() {
             </p>
             <a
               href={downloadHref}
+              onClick={() => trackDownloadClick(downloadHref, "body")}
               className="inline-flex items-center mt-5 px-6 py-3 rounded-full bg-[#B74217] text-white font-bold hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/30"
             >
               Get BarkFind

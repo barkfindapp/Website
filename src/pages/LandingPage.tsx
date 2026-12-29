@@ -9,7 +9,7 @@ import PhoneLoop, { type Frame } from "../components/PhoneLoop";
 import SiteNav from "../components/SiteNav";
 import SiteFooter from "../components/SiteFooter";
 import { Lu, Paw, Chip, type CatKey } from "../components/chips";
-import { useIsAndroid, useDownloadHref } from "../lib/platform";
+import { useIsAndroid, useDownloadHref, trackDownloadClick } from "../lib/platform";
 import BonfireBanner from "../components/BonfireBanner"; // TEMPORARY: remove after 10 Nov 2026
 
 // Header and hero store buttons: when the Google Play listing is live
@@ -882,7 +882,7 @@ function Pricing() {
                 <li key={text} className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<span>{text}</span></li>
               ))}
             </ul>
-            <a href={downloadHref} className="mt-6 rounded-full border border-[#EDE6D6] bg-white px-5 py-3 text-center text-sm font-bold text-[#1a1a1a] transition-colors hover:border-[#B74217]/40 hover:text-[#B74217]">
+            <a href={downloadHref} onClick={() => trackDownloadClick(downloadHref, "body")} className="mt-6 rounded-full border border-[#EDE6D6] bg-white px-5 py-3 text-center text-sm font-bold text-[#1a1a1a] transition-colors hover:border-[#B74217]/40 hover:text-[#B74217]">
               Get the free app
             </a>
           </div>
@@ -927,7 +927,7 @@ function Pricing() {
               <li className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<span className="font-bold">Ask Mylo: {annual ? "60" : "15"} questions a day</span></li>
               <li className="flex items-start gap-2.5 text-sm text-[#1a1a1a]">{tick}<a href="/treats" className="font-bold underline decoration-dotted underline-offset-2 hover:text-[#B74217]">Review rewards: earn points toward discounts</a></li>
             </ul>
-            <a href={downloadHref} className="mt-6 rounded-full bg-[#B74217] px-5 py-3.5 text-center text-sm font-bold text-white shadow-sm shadow-[#B74217]/20 transition-colors hover:bg-[#9d3814]">
+            <a href={downloadHref} onClick={() => trackDownloadClick(downloadHref, "body")} className="mt-6 rounded-full bg-[#B74217] px-5 py-3.5 text-center text-sm font-bold text-white shadow-sm shadow-[#B74217]/20 transition-colors hover:bg-[#9d3814]">
               Start 14-day free trial
             </a>
             <p className="mt-3 text-center text-xs text-[#8a857c]">Full access during the trial, cancel anytime</p>

@@ -4,6 +4,7 @@
 // and is not retrofitted onto this helper.
 import { useEffect, useState } from "react";
 import { ANDROID_LIVE, APP_STORE_URL, PLAY_STORE_URL } from "../data/launch";
+import { trackDownload } from "./track";
 
 export function isAndroid(): boolean {
   if (typeof navigator === "undefined") return false;
@@ -29,6 +30,17 @@ export function useDownloadHref(): string {
     else setHref("/#download");
   }, []);
   return href;
+}
+
+// Fire the download-click event for a single call-to-action, but only when its
+// resolved href goes straight to a store. On desktop (or any device we cannot
+// read) the href is still "/#download", so this is a no-op: we never count a
+// click that only scrolls to the badges, because the badge click that follows
+// is already counted. Pass the href that useDownloadHref returned and the
+// placement label ("header", "body", "venue").
+export function trackDownloadClick(href: string, location: string) {
+  if (href === APP_STORE_URL) trackDownload("ios", location);
+  else if (href === PLAY_STORE_URL) trackDownload("android", location);
 }
 
 // Hydration-safe hook form. Returns false on the server and on the first client

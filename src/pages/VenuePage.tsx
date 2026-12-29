@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PageShell from "../components/PageShell";
 import { useSeo, SITE_URL, organizationSchema } from "../lib/seo";
-import { useDownloadHref } from "../lib/platform";
+import { useDownloadHref, trackDownloadClick } from "../lib/platform";
 import { useVenuePhotoFit } from "../lib/venuePhoto";
 
 // A public page per dog-friendly venue (/place/:slug). The taster level of our
@@ -173,6 +173,7 @@ function Content({ place }: { place: Place }) {
           </p>
           <a
             href={downloadHref}
+            onClick={() => trackDownloadClick(downloadHref, "venue")}
             className="mt-4 inline-flex items-center rounded-full bg-[#B74217] px-6 py-3 font-bold text-white shadow-sm shadow-[#B74217]/30 transition-colors hover:bg-[#333333]"
           >
             Start free trial

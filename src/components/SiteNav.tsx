@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useDownloadHref } from "../lib/platform";
+import { useDownloadHref, trackDownloadClick } from "../lib/platform";
 
 // The floating, curved mega-nav used across the whole site (homepage and every
 // PageShell page). One source of truth: edit the menus here.
@@ -85,7 +85,7 @@ export default function SiteNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a href={downloadHref} className="hidden rounded-full bg-[#B74217] px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#B74217]/30 transition-colors hover:bg-[#9d3814] md:inline-flex">
+          <a href={downloadHref} onClick={() => trackDownloadClick(downloadHref, "header")} className="hidden rounded-full bg-[#B74217] px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#B74217]/30 transition-colors hover:bg-[#9d3814] md:inline-flex">
             Start free trial
           </a>
           <button
@@ -134,7 +134,7 @@ export default function SiteNav() {
               </div>
             </div>
           ))}
-          <a href={downloadHref} onClick={() => setMobileOpen(false)} className="mt-5 block rounded-full bg-[#B74217] px-5 py-3 text-center text-sm font-bold text-white">Start free trial</a>
+          <a href={downloadHref} onClick={() => { trackDownloadClick(downloadHref, "header"); setMobileOpen(false); }} className="mt-5 block rounded-full bg-[#B74217] px-5 py-3 text-center text-sm font-bold text-white">Start free trial</a>
         </div>
       )}
     </header>
