@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useDownloadHref } from "../lib/platform";
+import { useDownloadHref, trackDownloadClick } from "../lib/platform";
 
 // An interactive, in-phone "Ask Mylo" demo for the Meet Mylo block: a faithful
 // rebuild of the app's Ask Mylo screen that plays a real search (tap a prompt →
@@ -412,7 +412,7 @@ export default function MyloDemo() {
               <span className="flex-shrink-0"><PawGlyph size={26} color="#fff" /></span>
               <div className="min-w-0">
                 <b className="block text-[13px]">Ask Mylo your own</b>
-                <a href={downloadHref} className="text-[12px] leading-snug text-white/80 underline-offset-2 hover:underline">Get the free app to search 45,000+ dog-friendly places near you.</a>
+                <a href={downloadHref} onClick={() => trackDownloadClick(downloadHref, "body")} className="text-[12px] leading-snug text-white/80 underline-offset-2 hover:underline">Get the free app to search 45,000+ dog-friendly places near you.</a>
               </div>
             </div>
           </div>

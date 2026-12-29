@@ -1,6 +1,6 @@
 import PageShell, { Section } from "../components/PageShell";
 import { useSeo } from "../lib/seo";
-import { useDownloadHref } from "../lib/platform";
+import { useDownloadHref, trackDownloadClick } from "../lib/platform";
 
 // Brand paw mark (matches the in-app rating / rewards icon)
 function PawMark({ className = "", color = "currentColor" }: { className?: string; color?: string }) {
@@ -204,6 +204,7 @@ export default function Treats() {
         <p>BarkFind is free to download, with a 14-day free trial. Start earning points from your very first review.</p>
         <a
           href={downloadHref}
+          onClick={() => trackDownloadClick(downloadHref, "body")}
           className="inline-flex items-center justify-center mt-1 px-7 py-3.5 rounded-full bg-[#B74217] text-white font-bold text-sm hover:bg-[#333333] transition-colors shadow-sm shadow-[#B74217]/25 self-start"
         >
           Start free trial
