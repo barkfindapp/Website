@@ -12,7 +12,7 @@ import ReactiveDogs from "./pages/ReactiveDogs";
 import NotFound from "./pages/NotFound";
 import { lazy, Suspense, useEffect } from "react";
 import { ANDROID_LIVE, APP_STORE_URL, PLAY_STORE_URL } from "./data/launch";
-import { isAndroid, isIOS } from "./lib/platform";
+import { isAndroid, isIOS, trackDownloadClick } from "./lib/platform";
 
 // /get: the target of the download QR code. On a phone it jumps straight to the
 // right store; scanned from or opened on a desktop it lands on the homepage
@@ -20,7 +20,15 @@ import { isAndroid, isIOS } from "./lib/platform";
 function GetApp() {
   useEffect(() => {
     const url = ANDROID_LIVE && isAndroid() ? PLAY_STORE_URL : isIOS() ? APP_STORE_URL : "/#download";
-    window.location.replace(url);
+    // Count the QR-code install intent. trackDownloadClick is a no-op on the
+    // desktop "/#download" fallback, so only real store hops are counted.
+    trackDownloadClick(url, "qr");
+    const toStore = url !== "/#download";
+    // Give GTM a moment to send the event before we navigate away; the page is
+    // already an interstitial, so the short wait is not noticeable. Desktop
+    // (no event) redirects immediately.
+    const t = setTimeout(() => window.location.replace(url), toStore ? 200 : 0);
+    return () => clearTimeout(t);
   }, []);
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#FAEFD1] px-6 text-center font-sans text-[#585858]">
